@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CAR_COLORS, colorByKey } from "@/lib/colors";
 
-type Car = { id: string; name: string; brand: string | null; model: string | null; color: string | null; plate: string | null };
+type Car = { id: string; name: string; brand: string | null; model: string | null; color: string | null; plate: string | null; logo: string | null };
 type Person = { id: string; name: string; token: string; is_admin: boolean };
 type Garage = { lat: number; lng: number; radius: number } | null;
 
@@ -31,7 +31,7 @@ export default function Admin() {
   const [radius, setRadius] = useState(35);
   const [newCar, setNewCar] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
-  const [draft, setDraft] = useState({ name: "", brand: "", model: "", color: "", plate: "" });
+  const [draft, setDraft] = useState<{ name: string; brand: string; model: string; color: string; plate: string; logo?: string | null }>({ name: "", brand: "", model: "", color: "", plate: "" });
   const [newPerson, setNewPerson] = useState("");
   const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -80,8 +80,31 @@ export default function Admin() {
 
   function openEdit(c: Car) {
     if (editing === c.id) return setEditing(null);
-    setDraft({ name: c.name, brand: c.brand ?? "", model: c.model ?? "", color: c.color ?? "", plate: c.plate ?? "" });
+    setDraft({ name: c.name, brand: c.brand ?? "", model: c.model ?? "", color: c.color ?? "", plate: c.plate ?? "", logo: c.logo });
     setEditing(c.id);
+  }
+
+  function pickLogo(file: File | undefined) {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const S = 128;
+      const k = Math.min(S / img.width, S / img.height, 1);
+      const w = Math.max(1, Math.round(img.width * k));
+      const h = Math.max(1, Math.round(img.height * k));
+      const cv = document.createElement("canvas");
+      cv.width = w;
+      cv.height = h;
+      cv.getContext("2d")!.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      setDraft((d) => ({ ...d, logo: cv.toDataURL("image/png") }));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      say("No he podido leer esa imagen.", true);
+    };
+    img.src = url;
   }
 
   async function saveCar(id: string) {
@@ -145,7 +168,7 @@ export default function Admin() {
             return (
               <div className="li" key={c.id}>
                 <div className="line">
-                  <span className="av car" style={col ? { background: col.hex, color: col.key === "blanco" || col.key === "amarillo" || col.key === "plata" || col.key === "beige" ? "#232328" : "#fff", boxShadow: "inset 0 0 0 1px rgba(0,0,0,.08)" } : undefined}><CarIc /></span>
+                  <span className="av car" style={col ? { background: col.hex, color: col.key === "blanco" || col.key === "amarillo" || col.key === "plata" || col.key === "beige" ? "#232328" : "#fff", boxShadow: "inset 0 0 0 1px rgba(0,0,0,.08)" } : undefined}>{c.logo ? <img className="carlogo" src={c.logo} alt="" /> : <CarIc />}</span>
                   <div className="who">
                     <b className="title">{c.name}</b>
                     <span className="meta">{sub}</span>
@@ -178,6 +201,19 @@ export default function Admin() {
                         {CAR_COLORS.map((k) => (
                           <button type="button" key={k.key} className={`sw ${draft.color === k.key ? "on" : ""}`} style={{ background: k.hex }} aria-label={k.label} aria-pressed={draft.color === k.key} onClick={() => setDraft({ ...draft, color: draft.color === k.key ? "" : k.key })} />
                         ))}
+                      </div>
+                    </div>
+                    <div className="fld">
+                      Logo o imagen
+                      <div className="logorow">
+                        <span className="av car big" style={colorByKey(draft.color) ? { background: colorByKey(draft.color)!.hex, boxShadow: "inset 0 0 0 1px rgba(0,0,0,.08)" } : undefined}>
+                          {draft.logo ? <img className="carlogo" src={draft.logo} alt="" /> : <CarIc />}
+                        </span>
+                        <label className="pill filebtn">
+                          {draft.logo ? "Cambiar" : "Subir imagen"}
+                          <input type="file" accept="image/*" onChange={(e) => { pickLogo(e.target.files?.[0]); e.target.value = ""; }} />
+                        </label>
+                        {draft.logo && <button type="button" className="pill" onClick={() => setDraft({ ...draft, logo: null })}>Quitar</button>}
                       </div>
                     </div>
                     <button className="primary tight" type="submit">Guardar</button>

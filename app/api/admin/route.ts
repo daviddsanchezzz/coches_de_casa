@@ -18,7 +18,7 @@ export async function GET(req: Request) {
   if (!me.is_admin) return bad("solo administradores", 403);
   const sb = db();
   const [cars, people] = await Promise.all([
-    sb.from("parking_cars").select("id,name,brand,model,color,plate").order("sort").order("name"),
+    sb.from("parking_cars").select("id,name,brand,model,color,plate,logo").order("sort").order("name"),
     sb.from("parking_people").select("id,name,token,is_admin").order("created_at"),
   ]);
   if (cars.error || people.error) return bad("db", 500);
@@ -55,10 +55,14 @@ export async function POST(req: Request) {
       if (!name) return bad("falta el nombre");
       const color = typeof b.color === "string" && CAR_COLORS.some((c) => c.key === b.color) ? b.color : null;
       const plate = (typeof b.plate === "string" ? b.plate : "").toUpperCase().replace(/[^A-Z0-9 -]/g, "").trim().slice(0, 12);
-      const { error } = await sb
-        .from("parking_cars")
-        .update({ name, brand: clean(b.brand) || null, model: clean(b.model) || null, color, plate: plate || null })
-        .eq("id", b.id);
+      const patch: Record<string, unknown> = { name, brand: clean(b.brand) || null, model: clean(b.model) || null, color, plate: plate || null };
+      // logo: ausente = no tocar; null = quitar; data URL de imagen pequeña = guardar
+      if (b.logo === null) patch.logo = null;
+      else if (typeof b.logo === "string") {
+        if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(b.logo) || b.logo.length > 80_000) return bad("imagen no válida o demasiado grande");
+        patch.logo = b.logo;
+      }
+      const { error } = await sb.from("parking_cars").update(patch).eq("id", b.id);
       return error ? bad(error.message, 500) : Response.json({ ok: true });
     }
     case "deleteCar": {
