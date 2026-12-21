@@ -178,6 +178,7 @@ export default function Admin() {
                 <div className="acts">
                   <button className="pill solid" aria-expanded={open} onClick={() => openEdit(c)}>{open ? "Cerrar" : "Editar datos"}</button>
                   <button className="pill" onClick={() => copy(`${origin}/aparcar?coche=${c.id}`, "Enlace de la pegatina copiado")}>Enlace de la pegatina</button>
+                  <button className="pill" onClick={() => copy(`${origin}/repostar?coche=${c.id}`, "Enlace de repostaje copiado")}>Enlace de repostaje</button>
                 </div>
                 {open && (
                   <form className="edit" onSubmit={(e) => { e.preventDefault(); saveCar(c.id); }}>

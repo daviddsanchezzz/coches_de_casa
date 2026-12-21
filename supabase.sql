@@ -48,3 +48,16 @@ alter table public.parking_settings enable row level security;
 
 -- Primer administrador: cambia el token por uno largo y aleatorio (openssl rand -hex 24)
 -- insert into public.parking_people (id, name, token, is_admin) values ('admin', 'Tu nombre', 'TOKEN_LARGO_ALEATORIO', true);
+
+-- Repostajes
+create table if not exists public.parking_fuel (
+  id uuid primary key default gen_random_uuid(),
+  car text not null references public.parking_cars(id) on delete cascade,
+  person text references public.parking_people(id) on delete set null,
+  liters numeric(6,2),
+  euros numeric(7,2),
+  km integer,
+  created_at timestamptz not null default now()
+);
+create index if not exists parking_fuel_car_created on public.parking_fuel (car, created_at desc);
+alter table public.parking_fuel enable row level security;

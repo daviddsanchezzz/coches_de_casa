@@ -190,6 +190,7 @@ export default function Home() {
                 <p>{text}</p>
               </div>
             </div>
+            <div className="carlinks"><a href={`/repostar?coche=${c.id}`}>Repostar</a></div>
             {parked && (
               <div className="actions">
                 {onStreet && r!.lat !== null && r!.lng !== null && (
