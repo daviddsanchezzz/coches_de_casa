@@ -47,3 +47,16 @@ p { margin: 0; }
 .spinner { width: 44px; height: 44px; border-radius: 50%; border: 5px solid #E3CFB4; border-top-color: #2b2a33; animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+
+.gear { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 4px 12px rgba(120, 80, 40, 0.12); }
+.pad { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.note { font-size: 14px; line-height: 1.4; color: #6a645a; font-weight: 600; }
+.item { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid #F0E6D6; }
+.row { display: flex; align-items: center; gap: 10px; }
+input[type="text"], input:not([type]), input[type="number"] { flex: 1; min-width: 0; min-height: 46px; border-radius: 14px; border: 2px solid #E3CFB4; background: #FFFBF5; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 600; color: #2b2a33; }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #1b4a9c; outline-offset: 2px; }
+.btn.small { flex: none; min-height: 46px; padding: 0 16px; font-size: 15px; }
+.btn.ghost:disabled { opacity: 1; color: #6a645a; border-color: #E3CFB4; }
+.linkbtn { background: none; border: 0; padding: 8px 0; font: inherit; font-size: 14px; font-weight: 800; color: #1b4a9c; cursor: pointer; text-align: left; }
+.check { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+.check input { width: 22px; height: 22px; }

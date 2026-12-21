@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CARS } from "@/lib/config";
 import { reverseGeocode } from "@/lib/geo";
 
 type Phase = "locating" | "saving" | "ask" | "done" | "error";
@@ -10,6 +9,7 @@ export default function Aparcar() {
   const [phase, setPhase] = useState<Phase>("locating");
   const [carName, setCarName] = useState("");
   const [carId, setCarId] = useState("");
+  const [who, setWho] = useState("");
   const [where, setWhere] = useState("");
   const [msg, setMsg] = useState("");
   const started = useRef(false);
@@ -18,10 +18,10 @@ export default function Aparcar() {
     setPhase("saving");
     const r = await fetch("/api/park", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-key": localStorage.getItem("fk") ?? "" },
+      headers: { "content-type": "application/json" },
       body: JSON.stringify({ car, ...body }),
     });
-    if (r.status === 401) throw new Error("Enlace no válido: falta o es incorrecta la clave de la familia.");
+    if (r.status === 401) throw new Error("Este móvil aún no tiene tu enlace personal. Pídeselo a quien administra la app.");
     if (!r.ok) throw new Error("No he podido guardarlo. Inténtalo de nuevo.");
     const j = await r.json();
     setWhere(j.in_garage ? "en el garaje" : typeof body.place === "string" ? `en ${body.place}` : "en la calle");
@@ -31,34 +31,51 @@ export default function Aparcar() {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    const p = new URLSearchParams(window.location.search);
-    const k = p.get("k");
-    if (k) localStorage.setItem("fk", k);
-    const id = p.get("coche") ?? "";
-    const car = CARS.find((c) => c.id === id);
-    if (!car) {
-      setMsg("Este enlace no indica un coche válido.");
-      setPhase("error");
-      return;
-    }
-    setCarId(car.id);
-    setCarName(car.name);
+    (async () => {
+      const p = new URLSearchParams(window.location.search);
+      const t = p.get("t");
+      if (t) {
+        await fetch("/api/session", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ t }),
+        });
+      }
+      const s = await fetch("/api/state", { cache: "no-store" });
+      if (s.status === 401) {
+        setMsg("Este móvil aún no tiene tu enlace personal. Pídeselo a quien administra la app y ábrelo una vez.");
+        return setPhase("error");
+      }
+      if (!s.ok) {
+        setMsg("No he podido conectar. Inténtalo de nuevo.");
+        return setPhase("error");
+      }
+      const j = await s.json();
+      setWho(j.me.name);
+      const car = (j.cars as { id: string; name: string }[]).find((c) => c.id === p.get("coche"));
+      if (!car) {
+        setMsg("Esta pegatina no corresponde a ningún coche. Quizá se borró en Ajustes.");
+        return setPhase("error");
+      }
+      setCarId(car.id);
+      setCarName(car.name);
 
-    if (!navigator.geolocation) return setPhase("ask");
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        try {
-          const { latitude: lat, longitude: lng } = pos.coords;
-          const place = await reverseGeocode(lat, lng);
-          await save(car.id, { lat, lng, place });
-        } catch (e) {
-          setMsg(e instanceof Error ? e.message : "Error");
-          setPhase("error");
-        }
-      },
-      () => setPhase("ask"),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
-    );
+      if (!navigator.geolocation) return setPhase("ask");
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          try {
+            const { latitude: lat, longitude: lng } = pos.coords;
+            const place = await reverseGeocode(lat, lng);
+            await save(car.id, { lat, lng, place });
+          } catch (e) {
+            setMsg(e instanceof Error ? e.message : "Error");
+            setPhase("error");
+          }
+        },
+        () => setPhase("ask"),
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+      );
+    })();
   }, []);
 
   async function manual(garage: boolean) {
@@ -76,7 +93,7 @@ export default function Aparcar() {
         <>
           <div className="spinner" role="status" aria-label="Cargando" />
           <p className="big">{phase === "locating" ? "Buscando tu ubicación…" : "Guardando…"}</p>
-          <p className="msg">{carName}</p>
+          {carName && <p className="msg">{carName}</p>}
         </>
       )}
 
@@ -94,7 +111,7 @@ export default function Aparcar() {
       {phase === "done" && (
         <>
           <p className="big">{carName} aparcado</p>
-          <p className="msg">Guardado {where}.</p>
+          <p className="msg">Guardado {where}{who ? `, a nombre de ${who}` : ""}.</p>
           <div className="stack">
             <a className="btn dark" href="/">Ver coches</a>
           </div>

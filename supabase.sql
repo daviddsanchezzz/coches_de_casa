@@ -1,3 +1,4 @@
+-- Estado del aparcamiento
 create table if not exists public.parking (
   car text primary key,
   status text not null default 'driving' check (status in ('parked', 'driving')),
@@ -5,8 +6,38 @@ create table if not exists public.parking (
   lng double precision,
   in_garage boolean not null default false,
   place text,
+  who text,
   updated_at timestamptz not null default now()
+);
+
+-- Coches (los gestiona el administrador en /admin)
+create table if not exists public.parking_cars (
+  id text primary key,
+  name text not null,
+  sort int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+-- Familia: cada persona tiene un token secreto que va en su enlace personal
+create table if not exists public.parking_people (
+  id text primary key,
+  name text not null,
+  token text not null unique,
+  is_admin boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+-- Ajustes (ubicacion del garaje)
+create table if not exists public.parking_settings (
+  key text primary key,
+  value jsonb not null
 );
 
 -- Sin politicas: solo las rutas /api (service_role) leen y escriben.
 alter table public.parking enable row level security;
+alter table public.parking_cars enable row level security;
+alter table public.parking_people enable row level security;
+alter table public.parking_settings enable row level security;
+
+-- Primer administrador: cambia el token por uno largo y aleatorio (openssl rand -hex 24)
+-- insert into public.parking_people (id, name, token, is_admin) values ('admin', 'Tu nombre', 'TOKEN_LARGO_ALEATORIO', true);

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { CARS } from "@/lib/config";
 import type { Pin } from "@/components/CarMap";
 
 const CarMap = dynamic(() => import("@/components/CarMap"), { ssr: false });
@@ -14,8 +13,11 @@ type Row = {
   lng: number | null;
   in_garage: boolean;
   place: string | null;
+  who: string | null;
   updated_at: string;
 };
+type Me = { id: string; name: string; is_admin: boolean };
+type Named = { id: string; name: string };
 
 const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
@@ -31,70 +33,76 @@ function since(iso: string) {
 const stroke = { fill: "none", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 export default function Home() {
-  const [key, setKey] = useState<string | null | undefined>(undefined);
+  const [access, setAccess] = useState<"loading" | "none" | "ok">("loading");
+  const [me, setMe] = useState<Me | null>(null);
+  const [cars, setCars] = useState<Named[]>([]);
+  const [people, setPeople] = useState<Named[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
   const [updated, setUpdated] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const k = new URLSearchParams(window.location.search).get("k");
-    if (k) {
-      localStorage.setItem("fk", k);
-      window.history.replaceState(null, "", "/");
-    }
-    setKey(localStorage.getItem("fk"));
-  }, []);
-
   const load = useCallback(async () => {
-    if (!key) return;
     try {
-      const r = await fetch("/api/state", { headers: { "x-key": key }, cache: "no-store" });
-      if (r.status === 401) return setError("Este enlace no es válido. Pide a la familia el enlace bueno.");
+      const r = await fetch("/api/state", { cache: "no-store" });
+      if (r.status === 401) return setAccess("none");
       if (!r.ok) return setError("No he podido cargar los coches. Inténtalo de nuevo.");
       const j = await r.json();
-      setRows(j.cars ?? []);
+      setMe(j.me);
+      setCars(j.cars);
+      setPeople(j.people);
+      setRows(j.rows ?? []);
       setUpdated(new Date());
+      setAccess("ok");
       setError(null);
     } catch {
       setError("Sin conexión.");
     }
-  }, [key]);
+  }, []);
 
   useEffect(() => {
-    if (!key) return;
-    load();
-    const t = setInterval(load, 20000);
+    let timer: ReturnType<typeof setInterval>;
     const vis = () => document.visibilityState === "visible" && load();
-    document.addEventListener("visibilitychange", vis);
+    (async () => {
+      const t = new URLSearchParams(window.location.search).get("t");
+      if (t) {
+        await fetch("/api/session", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ t }),
+        });
+        window.history.replaceState(null, "", "/");
+      }
+      await load();
+      timer = setInterval(load, 20000);
+      document.addEventListener("visibilitychange", vis);
+    })();
     return () => {
-      clearInterval(t);
+      clearInterval(timer);
       document.removeEventListener("visibilitychange", vis);
     };
-  }, [key, load]);
+  }, [load]);
 
   async function take(car: string) {
     await fetch("/api/take", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-key": key ?? "" },
+      headers: { "content-type": "application/json" },
       body: JSON.stringify({ car }),
     });
     load();
   }
 
-  const cars = useMemo(
-    () => CARS.map((c) => ({ ...c, row: rows.find((r) => r.car === c.id) })),
-    [rows],
-  );
-  const garageCar = cars.find((c) => c.row?.status === "parked" && c.row.in_garage);
-  const pins: Pin[] = cars
+  const who = (id: string | null) => people.find((p) => p.id === id)?.name ?? null;
+  const items = useMemo(() => cars.map((c) => ({ ...c, row: rows.find((r) => r.car === c.id) })), [cars, rows]);
+  const garageCar = items.find((c) => c.row?.status === "parked" && c.row.in_garage);
+  const pins: Pin[] = items
     .filter((c) => c.row?.status === "parked" && !c.row.in_garage && c.row.lat !== null && c.row.lng !== null)
     .map((c) => ({ id: c.id, name: c.name, lat: c.row!.lat!, lng: c.row!.lng! }));
 
-  if (key === null) {
+  if (access === "none") {
     return (
       <main className="wrap center">
-        <p className="big">Falta el enlace de la familia</p>
-        <p className="msg">Abre el enlace que incluye tu clave (el de la pegatina o el que te pasaron) una vez en este móvil.</p>
+        <p className="big">Necesitas tu enlace personal</p>
+        <p className="msg">Pídeselo a quien administra la app. Al abrirlo una vez, este móvil se acuerda de ti.</p>
       </main>
     );
   }
@@ -108,14 +116,23 @@ export default function Home() {
             <path d="M3 16h18v3H3z" />
           </svg>
         </div>
-        <div>
+        <div className="grow">
           <h1>Coches de casa</h1>
           <p className="sub">
+            {me ? `Hola, ${me.name}` : "Cargando…"}
             {updated
-              ? `Actualizado ${updated.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`
-              : "Cargando…"}
+              ? ` · ${updated.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`
+              : ""}
           </p>
         </div>
+        {me?.is_admin && (
+          <a className="gear" href="/admin" aria-label="Ajustes">
+            <svg width="24" height="24" viewBox="0 0 24 24" stroke="#2b2a33" {...stroke} aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+            </svg>
+          </a>
+        )}
       </header>
 
       {error && <p className="err" role="alert">{error}</p>}
@@ -130,7 +147,13 @@ export default function Home() {
         </div>
         <div className="grow">
           <h2>Garaje</h2>
-          <p>{garageCar ? `${garageCar.name} · desde ${since(garageCar.row!.updated_at)}` : "Puedes aparcar"}</p>
+          <p>
+            {garageCar
+              ? [garageCar.name, who(garageCar.row!.who) && `lo aparcó ${who(garageCar.row!.who)}`, `desde ${since(garageCar.row!.updated_at)}`]
+                  .filter(Boolean)
+                  .join(" · ")
+              : "Puedes aparcar"}
+          </p>
         </div>
         <span className={garageCar ? "pill busy" : "pill free"}>{garageCar ? "Ocupado" : "Libre"}</span>
       </section>
@@ -141,14 +164,17 @@ export default function Home() {
         </section>
       )}
 
-      {cars.map((c) => {
+      {items.map((c) => {
         const r = c.row;
-        const onStreet = r?.status === "parked" && !r.in_garage;
         const parked = r?.status === "parked";
+        const onStreet = parked && !r!.in_garage;
+        const by = who(r?.who ?? null);
         let text = "Sin datos todavía";
-        if (r?.status === "driving") text = "En marcha";
-        else if (r && r.in_garage) text = `En el garaje · desde ${since(r.updated_at)}`;
-        else if (r) text = `${r.place ?? "En la calle"} · desde ${since(r.updated_at)}`;
+        if (r?.status === "driving") text = by ? `En marcha · lo cogió ${by}` : "En marcha";
+        else if (r && r.in_garage)
+          text = ["En el garaje", by && `aparcó ${by}`, `desde ${since(r.updated_at)}`].filter(Boolean).join(" · ");
+        else if (r)
+          text = [r.place ?? "En la calle", by && `aparcó ${by}`, `desde ${since(r.updated_at)}`].filter(Boolean).join(" · ");
         return (
           <section className="card car" key={c.id}>
             <div className="car-top">
@@ -183,6 +209,10 @@ export default function Home() {
           </section>
         );
       })}
+
+      {access === "ok" && cars.length === 0 && (
+        <p className="hint">Todavía no hay coches. {me?.is_admin ? "Añádelos en Ajustes." : "Pídele al administrador que los añada."}</p>
+      )}
 
       <p className="hint">
         <svg width="26" height="26" viewBox="0 0 24 24" stroke="#6a645a" {...stroke} aria-hidden="true" style={{ flex: "none" }}>
