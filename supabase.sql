@@ -61,3 +61,19 @@ create table if not exists public.parking_fuel (
 );
 create index if not exists parking_fuel_car_created on public.parking_fuel (car, created_at desc);
 alter table public.parking_fuel enable row level security;
+
+-- Gastos y calendario por coche (seguro, revisión, ITV, reparaciones…)
+create table if not exists public.parking_events (
+  id uuid primary key default gen_random_uuid(),
+  car text not null references public.parking_cars(id) on delete cascade,
+  person text references public.parking_people(id) on delete set null,
+  kind text not null default 'otro',
+  title text not null,
+  date date not null,
+  amount numeric(9,2),
+  done boolean not null default false,
+  notes text,
+  created_at timestamptz not null default now()
+);
+create index if not exists parking_events_car_date on public.parking_events (car, date);
+alter table public.parking_events enable row level security;
