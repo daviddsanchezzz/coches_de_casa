@@ -5,6 +5,13 @@ export const metadata: Metadata = {
   title: "Coches de casa",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Coches" },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
 };
 
 export const viewport: Viewport = {
