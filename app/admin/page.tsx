@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { peek, put } from "@/lib/cache";
 import { useRouter } from "next/navigation";
 import { CAR_COLORS, colorByKey } from "@/lib/colors";
 
@@ -49,6 +50,7 @@ export default function Admin() {
     if (r.status === 401 || r.status === 403) return router.replace("/");
     if (!r.ok) return say("No he podido cargar los ajustes.", true);
     const j = await r.json();
+    put("admin", j);
     setMeId(j.me.id);
     setCars(j.cars);
     setPeople(j.people);
@@ -56,6 +58,17 @@ export default function Admin() {
     if (j.garage) setRadius(j.garage.radius);
     setReady(true);
   }, [router, say]);
+
+  useLayoutEffect(() => {
+    const c = peek<{ me: { id: string }; cars: Car[]; people: Person[]; garage: Garage }>("admin");
+    if (!c) return;
+    setMeId(c.me.id);
+    setCars(c.cars);
+    setPeople(c.people);
+    setGarage(c.garage);
+    if (c.garage) setRadius(c.garage.radius);
+    setReady(true);
+  }, []);
 
   useEffect(() => {
     load();
@@ -147,7 +160,11 @@ export default function Admin() {
 
   if (!ready) {
     return (
-      <div className="adm"><div className="loading"><div className="spinner" role="status" aria-label="Cargando" /></div></div>
+      <div className="adm"><main className="page" aria-busy="true">
+        <div className="bar"><h1>Ajustes</h1></div>
+        <div className="skel" style={{ height: 200, marginTop: 24 }} />
+        <div className="skel" style={{ height: 260, marginTop: 20 }} />
+      </main></div>
     );
   }
 

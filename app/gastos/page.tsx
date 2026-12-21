@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { peek, put } from "@/lib/cache";
+import PageSkeleton from "@/components/PageSkeleton";
 import { KINDS, kindByKey } from "@/lib/kinds";
 import { colorByKey } from "@/lib/colors";
 
@@ -51,9 +53,28 @@ export default function Gastos() {
     const r = await fetch(`/api/events?car=${encodeURIComponent(id)}`, { cache: "no-store" });
     if (!r.ok) return;
     const j = await r.json();
+    put(`events:${id}`, j);
     setEvents(j.events);
     setFuel(j.fuel);
     setPeople(j.people);
+  }, []);
+
+  useLayoutEffect(() => {
+    const st = peek<{ me: { id: string; is_admin: boolean }; cars: Car[] }>("state");
+    if (!st || !st.cars.length) return;
+    const want = new URLSearchParams(window.location.search).get("coche") ?? peek<string>("gastos_car");
+    const first = st.cars.find((c) => c.id === want) ?? st.cars[0];
+    const ev = peek<{ events: Ev[]; fuel: { euros: number; created_at: string }[]; people: Person[] }>(`events:${first.id}`);
+    setMeId(st.me.id);
+    setIsAdmin(!!st.me.is_admin);
+    setCars(st.cars);
+    setCarId(first.id);
+    if (ev) {
+      setEvents(ev.events);
+      setFuel(ev.fuel);
+      setPeople(ev.people);
+    }
+    setPhase("ok");
   }, []);
 
   useEffect(() => {
@@ -73,11 +94,12 @@ export default function Gastos() {
         return setPhase("error");
       }
       const j = await s.json();
+      put("state", j);
       setMeId(j.me.id);
       setIsAdmin(!!j.me.is_admin);
       const list = j.cars as Car[];
       setCars(list);
-      const first = list.find((c) => c.id === p.get("coche")) ?? list[0];
+      const first = list.find((c) => c.id === (p.get("coche") ?? peek<string>("gastos_car"))) ?? list[0];
       if (!first) {
         setErr("Todavía no hay coches. Añádelos en Ajustes.");
         return setPhase("error");
@@ -89,7 +111,17 @@ export default function Gastos() {
   }, [loadCar]);
 
   async function pick(id: string) {
+    put("gastos_car", id);
     setCarId(id);
+    const c = peek<{ events: Ev[]; fuel: { euros: number; created_at: string }[]; people: Person[] }>(`events:${id}`);
+    if (c) {
+      setEvents(c.events);
+      setFuel(c.fuel);
+      setPeople(c.people);
+    } else {
+      setEvents([]);
+      setFuel([]);
+    }
     setAdding(false);
     await loadCar(id);
   }
@@ -164,7 +196,7 @@ export default function Gastos() {
   const upcoming = events.filter((e) => !e.done).sort((a, b) => a.date.localeCompare(b.date));
   const dayEvents = byDay.get(sel) ?? [];
 
-  if (phase === "loading") return <main className="wrap center"><div className="spinner" role="status" aria-label="Cargando" /></main>;
+  if (phase === "loading") return <PageSkeleton title="Gastos" sub="Revisiones, seguro y reparaciones" />;
   if (phase === "error") {
     return (
       <main className="wrap center">

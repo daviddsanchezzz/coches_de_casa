@@ -201,3 +201,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 .adm h1 { font-size: 28px; }
 .fillwrap { display: flex; flex-direction: column; gap: 10px; }
 .btn.fillbtn { flex: none; min-height: 56px; font-size: 18px; }
+
+.skel { border-radius: 24px; background: linear-gradient(90deg, #F5EBDC 25%, #FBF3E8 50%, #F5EBDC 75%); background-size: 200% 100%; animation: shimmer 1.3s ease-in-out infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }

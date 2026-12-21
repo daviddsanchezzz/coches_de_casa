@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { peek, put } from "@/lib/cache";
+import PageSkeleton from "@/components/PageSkeleton";
 
 type Car = { id: string; name: string };
 type Row = { id: string; person: string | null; liters: number | null; euros: number | null; km: number | null; created_at: string };
@@ -28,8 +30,24 @@ export default function Repostar() {
     const r = await fetch(`/api/fuel?car=${encodeURIComponent(carId)}`, { cache: "no-store" });
     if (!r.ok) return;
     const j = await r.json();
+    put(`fuel:${carId}`, j);
     setRows(j.rows);
     setPeople(j.people);
+  }, []);
+
+  useLayoutEffect(() => {
+    const st = peek<{ me: { id: string; is_admin: boolean }; cars: Car[] }>("state");
+    const car = st?.cars.find((c) => c.id === new URLSearchParams(window.location.search).get("coche"));
+    if (!st || !car) return;
+    const c = peek<{ rows: Row[]; people: Person[] }>(`fuel:${car.id}`);
+    setMeId(st.me.id);
+    setIsAdmin(!!st.me.is_admin);
+    setCar(car);
+    if (c) {
+      setRows(c.rows);
+      setPeople(c.people);
+    }
+    setPhase("ok");
   }, []);
 
   useEffect(() => {
@@ -51,6 +69,7 @@ export default function Repostar() {
         return setPhase("error");
       }
       const j = await s.json();
+      put("state", j);
       setMeId(j.me.id);
       setIsAdmin(!!j.me.is_admin);
       const c = (j.cars as Car[]).find((x) => x.id === p.get("coche"));
@@ -101,7 +120,7 @@ export default function Repostar() {
   }
 
   if (phase === "loading") {
-    return <main className="wrap center"><div className="spinner" role="status" aria-label="Cargando" /></main>;
+    return <PageSkeleton title="Repostar" />;
   }
   if (phase === "error") {
     return (

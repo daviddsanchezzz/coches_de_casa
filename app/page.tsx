@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { peek, put } from "@/lib/cache";
 import dynamic from "next/dynamic";
 import type { Pin } from "@/components/CarMap";
 import { colorByKey } from "@/lib/colors";
@@ -42,12 +43,24 @@ export default function Home() {
   const [updated, setUpdated] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Pinta al instante lo último que se vio, antes de pedir datos nuevos
+  useLayoutEffect(() => {
+    const c = peek<{ me: Me; cars: Named[]; people: Named[]; rows: Row[] }>("state");
+    if (!c) return;
+    setMe(c.me);
+    setCars(c.cars);
+    setPeople(c.people);
+    setRows(c.rows ?? []);
+    setAccess("ok");
+  }, []);
+
   const load = useCallback(async () => {
     try {
       const r = await fetch("/api/state", { cache: "no-store" });
       if (r.status === 401) return setAccess("none");
       if (!r.ok) return setError("No he podido cargar los coches. Inténtalo de nuevo.");
       const j = await r.json();
+      put("state", j);
       setMe(j.me);
       setCars(j.cars);
       setPeople(j.people);

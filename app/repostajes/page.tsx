@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { peek, put } from "@/lib/cache";
+import PageSkeleton from "@/components/PageSkeleton";
 import { colorByKey } from "@/lib/colors";
 
 type Row = { id: string; car: string; person: string | null; liters: number | null; euros: number | null; km: number | null; created_at: string };
@@ -34,6 +36,15 @@ export default function Repostajes() {
   const [pick, setPick] = useState(false);
   const started = useRef(false);
 
+  useLayoutEffect(() => {
+    const c = peek<{ rows: Row[]; cars: Car[]; people: Person[] }>("fuel_all");
+    if (!c) return;
+    setRows(c.rows);
+    setCars(c.cars);
+    setPeople(c.people);
+    setPhase("ok");
+  }, []);
+
   useEffect(() => {
     if (started.current) return;
     started.current = true;
@@ -50,6 +61,7 @@ export default function Repostajes() {
         return setPhase("error");
       }
       const j = await r.json();
+      put("fuel_all", j);
       setRows(j.rows);
       setCars(j.cars);
       setPeople(j.people);
@@ -83,7 +95,7 @@ export default function Repostajes() {
   const maxPerson = Math.max(1, ...byPerson.map(([, s]) => s.euros));
   const money = (s: Sum) => (s.euros > 0 ? eur(s.euros) : "—");
 
-  if (phase === "loading") return <main className="wrap center"><div className="spinner" role="status" aria-label="Cargando" /></main>;
+  if (phase === "loading") return <PageSkeleton title="Gasolina" sub="Lo que se ha echado cada mes" />;
   if (phase === "error") {
     return (
       <main className="wrap center">

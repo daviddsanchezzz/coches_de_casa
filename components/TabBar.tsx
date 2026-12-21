@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useState } from "react";
 import Link from "next/link";
+import { put } from "@/lib/cache";
 import { usePathname } from "next/navigation";
 
 const P = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -37,6 +38,7 @@ export default function TabBar() {
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
         if (off || !j?.me) return;
+        put("state", j);
         setAdmin(!!j.me.is_admin);
         try {
           localStorage.setItem("cc_admin", j.me.is_admin ? "1" : "0");
@@ -56,7 +58,7 @@ export default function TabBar() {
       {TABS.filter((t) => !t.admin || admin).map((t) => {
         const on = t.match(path);
         return (
-          <Link key={t.href} href={t.href} prefetch={false} className={`tab ${on ? "on" : ""}`} aria-current={on ? "page" : undefined}>
+          <Link key={t.href} href={t.href} className={`tab ${on ? "on" : ""}`} aria-current={on ? "page" : undefined}>
             <svg width="22" height="22" viewBox="0 0 24 24" {...P} aria-hidden="true">{ICONS[t.icon]}</svg>
             <span>{t.label}</span>
           </Link>
