@@ -102,3 +102,15 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 .adm .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100% - 32px); background: #1d1c22; color: #fff; padding: 12px 20px; border-radius: 22px; font-size: 14px; font-weight: 700; z-index: 1000; text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,.25); }
 .adm .toast.bad { background: #A33A1B; }
 .adm .loading { min-height: 100dvh; display: flex; align-items: center; justify-content: center; }
+.adm .title { font-size: 17px; line-height: 1.2; font-weight: 700; }
+.adm .edit { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.adm .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.adm .fld { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: #6b665c; }
+.adm .fld input { min-height: 46px; border: 1px solid #E9E2D5; border-radius: 14px; background: #FDFBF7; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 600; color: #1d1c22; min-width: 0; }
+.adm .fld input:focus { outline: 0; border-color: #1d1c22; background: #fff; }
+.adm .swatches { display: flex; flex-wrap: wrap; gap: 10px; padding: 2px 0; }
+.adm .sw { width: 34px; height: 34px; border-radius: 50%; border: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); cursor: pointer; padding: 0; }
+.adm .sw.on { box-shadow: inset 0 0 0 1px rgba(0,0,0,.12), 0 0 0 3px #FAF6F0, 0 0 0 5px #1d1c22; }
+.adm .primary.tight { margin-top: 4px; min-height: 48px; }
+.carmeta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.plate { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; padding: 2px 8px; border-radius: 6px; background: #fff; border: 1.5px solid #2b2a33; color: #2b2a33; }

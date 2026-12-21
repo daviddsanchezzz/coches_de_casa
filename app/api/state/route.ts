@@ -7,7 +7,7 @@ export async function GET(req: Request) {
   if (!me) return unauthorized();
   const sb = db();
   const [cars, rows, people] = await Promise.all([
-    sb.from("parking_cars").select("id,name").order("sort").order("name"),
+    sb.from("parking_cars").select("id,name,brand,model,color,plate").order("sort").order("name"),
     sb.from("parking").select("*"),
     sb.from("parking_people").select("id,name"),
   ]);

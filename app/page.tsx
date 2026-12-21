@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import type { Pin } from "@/components/CarMap";
+import { colorByKey } from "@/lib/colors";
 
 const CarMap = dynamic(() => import("@/components/CarMap"), { ssr: false });
 
@@ -17,7 +18,7 @@ type Row = {
   updated_at: string;
 };
 type Me = { id: string; name: string; is_admin: boolean };
-type Named = { id: string; name: string };
+type Named = { id: string; name: string; brand?: string | null; model?: string | null; color?: string | null; plate?: string | null };
 
 const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
@@ -178,14 +179,20 @@ export default function Home() {
         return (
           <section className="card car" key={c.id}>
             <div className="car-top">
-              <div className="avatar">
-                <svg width="26" height="26" viewBox="0 0 24 24" stroke="#1b4a9c" {...stroke} aria-hidden="true">
+              <div className="avatar" style={colorByKey(c.color) ? { background: colorByKey(c.color)!.hex, boxShadow: "inset 0 0 0 1px rgba(0,0,0,.1)" } : undefined}>
+                <svg width="26" height="26" viewBox="0 0 24 24" stroke={["negro", "azul", "rojo", "verde", "marron", "gris", "naranja"].includes(c.color ?? "") ? "#fff" : "#1b4a9c"} {...stroke} aria-hidden="true">
                   <path d="M5 16V12l2-5h10l2 5v4" />
                   <path d="M3 16h18v3H3z" />
                 </svg>
               </div>
               <div className="grow">
                 <h2>{c.name}</h2>
+                {([c.brand, c.model].filter(Boolean).length > 0 || c.plate) && (
+                  <p className="carmeta">
+                    {[c.brand, c.model].filter(Boolean).join(" ")}
+                    {c.plate && <> <span className="plate">{c.plate}</span></>}
+                  </p>
+                )}
                 <p>{text}</p>
               </div>
             </div>

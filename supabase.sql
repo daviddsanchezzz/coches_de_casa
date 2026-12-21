@@ -15,8 +15,14 @@ create table if not exists public.parking_cars (
   id text primary key,
   name text not null,
   sort int not null default 0,
+  brand text,
+  model text,
+  color text,
+  plate text,
   created_at timestamptz not null default now()
 );
+-- Si la tabla ya existía:
+alter table public.parking_cars add column if not exists brand text, add column if not exists model text, add column if not exists color text, add column if not exists plate text;
 
 -- Familia: cada persona tiene un token secreto que va en su enlace personal
 create table if not exists public.parking_people (

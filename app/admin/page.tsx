@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { CAR_COLORS, colorByKey } from "@/lib/colors";
 
-type Car = { id: string; name: string };
+type Car = { id: string; name: string; brand: string | null; model: string | null; color: string | null; plate: string | null };
 type Person = { id: string; name: string; token: string; is_admin: boolean };
 type Garage = { lat: number; lng: number; radius: number } | null;
 
@@ -29,6 +30,8 @@ export default function Admin() {
   const [garage, setGarage] = useState<Garage>(null);
   const [radius, setRadius] = useState(35);
   const [newCar, setNewCar] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [draft, setDraft] = useState({ name: "", brand: "", model: "", color: "", plate: "" });
   const [newPerson, setNewPerson] = useState("");
   const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -73,6 +76,17 @@ export default function Admin() {
     if (ok) say(ok);
     await load();
     return true;
+  }
+
+  function openEdit(c: Car) {
+    if (editing === c.id) return setEditing(null);
+    setDraft({ name: c.name, brand: c.brand ?? "", model: c.model ?? "", color: c.color ?? "", plate: c.plate ?? "" });
+    setEditing(c.id);
+  }
+
+  async function saveCar(id: string) {
+    if (!draft.name.trim()) return say("Ponle un nombre al coche.", true);
+    if (await act({ action: "updateCar", id, ...draft }, undefined, "Coche guardado")) setEditing(null);
   }
 
   async function copy(text: string, ok: string) {
@@ -124,31 +138,54 @@ export default function Admin() {
 
         <div className="sec"><h2>Coches</h2><span>{cars.length}</span></div>
         <div className="group">
-          {cars.map((c) => (
-            <div className="li" key={c.id}>
-              <div className="line">
-                <span className="av car"><CarIc /></span>
-                <div className="who">
-                  <input
-                    className="name"
-                    aria-label={`Nombre del coche ${c.name}`}
-                    defaultValue={c.name}
-                    maxLength={40}
-                    onBlur={(e) => {
-                      const v = e.target.value.trim();
-                      if (v && v !== c.name) act({ action: "renameCar", id: c.id, name: v }, undefined, "Guardado");
-                      else e.target.value = c.name;
-                    }}
-                  />
-                  <span className="meta">Pegatina NFC</span>
+          {cars.map((c) => {
+            const col = colorByKey(c.color);
+            const open = editing === c.id;
+            const sub = [[c.brand, c.model].filter(Boolean).join(" "), col?.label, c.plate].filter(Boolean).join(" · ") || "Sin datos todavía";
+            return (
+              <div className="li" key={c.id}>
+                <div className="line">
+                  <span className="av car" style={col ? { background: col.hex, color: col.key === "blanco" || col.key === "amarillo" || col.key === "plata" || col.key === "beige" ? "#232328" : "#fff", boxShadow: "inset 0 0 0 1px rgba(0,0,0,.08)" } : undefined}><CarIc /></span>
+                  <div className="who">
+                    <b className="title">{c.name}</b>
+                    <span className="meta">{sub}</span>
+                  </div>
+                  <button className="iconbtn" aria-label={`Borrar ${c.name}`} onClick={() => act({ action: "deleteCar", id: c.id }, `¿Borrar el coche ${c.name}? Se pierde su aparcamiento guardado y su pegatina dejará de funcionar.`, "Coche borrado")}><Trash /></button>
                 </div>
-                <button className="iconbtn" aria-label={`Borrar ${c.name}`} onClick={() => act({ action: "deleteCar", id: c.id }, `¿Borrar el coche ${c.name}? Se pierde su aparcamiento guardado y su pegatina dejará de funcionar.`, "Coche borrado")}><Trash /></button>
+                <div className="acts">
+                  <button className="pill solid" aria-expanded={open} onClick={() => openEdit(c)}>{open ? "Cerrar" : "Editar datos"}</button>
+                  <button className="pill" onClick={() => copy(`${origin}/aparcar?coche=${c.id}`, "Enlace de la pegatina copiado")}>Enlace de la pegatina</button>
+                </div>
+                {open && (
+                  <form className="edit" onSubmit={(e) => { e.preventDefault(); saveCar(c.id); }}>
+                    <label className="fld">Nombre
+                      <input value={draft.name} maxLength={40} placeholder="Cómo lo llamáis (p. ej. El Seat)" onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+                    </label>
+                    <div className="two">
+                      <label className="fld">Marca
+                        <input value={draft.brand} maxLength={40} placeholder="Seat" onChange={(e) => setDraft({ ...draft, brand: e.target.value })} />
+                      </label>
+                      <label className="fld">Modelo
+                        <input value={draft.model} maxLength={40} placeholder="Ibiza" onChange={(e) => setDraft({ ...draft, model: e.target.value })} />
+                      </label>
+                    </div>
+                    <label className="fld">Matrícula
+                      <input value={draft.plate} maxLength={12} placeholder="1234 ABC" autoCapitalize="characters" onChange={(e) => setDraft({ ...draft, plate: e.target.value.toUpperCase() })} />
+                    </label>
+                    <div className="fld" role="group" aria-label="Color">
+                      Color{draft.color ? ` · ${colorByKey(draft.color)?.label}` : ""}
+                      <div className="swatches">
+                        {CAR_COLORS.map((k) => (
+                          <button type="button" key={k.key} className={`sw ${draft.color === k.key ? "on" : ""}`} style={{ background: k.hex }} aria-label={k.label} aria-pressed={draft.color === k.key} onClick={() => setDraft({ ...draft, color: draft.color === k.key ? "" : k.key })} />
+                        ))}
+                      </div>
+                    </div>
+                    <button className="primary tight" type="submit">Guardar</button>
+                  </form>
+                )}
               </div>
-              <div className="acts">
-                <button className="pill" onClick={() => copy(`${origin}/aparcar?coche=${c.id}`, "Enlace de la pegatina copiado")}>Copiar enlace de la pegatina</button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
           <form
             className="add"
             onSubmit={async (e) => {
