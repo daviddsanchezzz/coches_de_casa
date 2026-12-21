@@ -40,7 +40,8 @@ export default function Repostajes() {
   const [month, setMonth] = useState(keyOf(new Date()));
   const [carFilter, setCarFilter] = useState("all");
   const [view, setView] = useState<"coche" | "persona">("coche");
-  const [sheet, setSheet] = useState<null | { mode: "pick" } | { mode: "edit"; row: Row }>(null);
+  const [sheet, setSheet] = useState<null | { mode: "pick" } | { mode: "month" } | { mode: "edit"; row: Row }>(null);
+  const [pickYear, setPickYear] = useState(new Date().getFullYear());
   const [form, setForm] = useState({ liters: "", euros: "", km: "", date: "", car: "" });
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{ t: string; bad?: boolean } | null>(null);
@@ -89,7 +90,7 @@ export default function Repostajes() {
   const cars = data?.cars ?? [];
   const people = data?.people ?? [];
   const now = keyOf(new Date());
-  const first = useMemo(() => (rows.length ? keyOf(new Date(rows[rows.length - 1].created_at)) : now), [rows, now]);
+  const withData = useMemo(() => new Set(rows.map((r) => keyOf(new Date(r.created_at)))), [rows]);
 
   const inMonth = useMemo(
     () => rows.filter((r) => keyOf(new Date(r.created_at)) === month && (carFilter === "all" || r.car === carFilter)),
@@ -178,7 +179,7 @@ export default function Repostajes() {
       <header className="head">
         <div className="grow">
           <h1>Gasolina</h1>
-          <p className="sub">{labelOf(month)}</p>
+          <p className="sub">Lo que se ha echado cada mes</p>
         </div>
         {cars.length === 1 ? (
           <a className="addpill" href={`/repostar?coche=${cars[0].id}`}>+ Repostar</a>
@@ -187,20 +188,24 @@ export default function Repostajes() {
         )}
       </header>
 
-      <div className="gnav">
-        <button className="mbtn" aria-label="Mes anterior" disabled={month <= first} onClick={() => setMonth(shift(month, -1))}>‹</button>
-        {cars.length > 1 ? (
-          <div className="fchips" role="group" aria-label="Filtrar por coche">
-            <button className={carFilter === "all" ? "on" : ""} onClick={() => setCarFilter("all")}>Todos</button>
-            {cars.map((c) => (
-              <button key={c.id} className={carFilter === c.id ? "on" : ""} onClick={() => setCarFilter(c.id)}>
-                <i style={{ background: colorByKey(c.color)?.hex ?? "#D8E6FF" }} />{c.name}
-              </button>
-            ))}
-          </div>
-        ) : <span className="spacer" />}
+      <div className="mnav">
+        <button className="mbtn" aria-label="Mes anterior" onClick={() => setMonth(shift(month, -1))}>‹</button>
+        <button className="mlabel" onClick={() => { setPickYear(Number(month.slice(0, 4))); setSheet({ mode: "month" }); }} aria-haspopup="dialog">
+          {labelOf(month)} <span aria-hidden="true">▾</span>
+        </button>
         <button className="mbtn" aria-label="Mes siguiente" disabled={month >= now} onClick={() => setMonth(shift(month, 1))}>›</button>
       </div>
+
+      {cars.length > 1 && (
+        <div className="fchips scroll" role="group" aria-label="Filtrar por coche">
+          <button className={carFilter === "all" ? "on" : ""} onClick={() => setCarFilter("all")}>Todos</button>
+          {cars.map((c) => (
+            <button key={c.id} className={carFilter === c.id ? "on" : ""} onClick={() => setCarFilter(c.id)}>
+              <i style={{ background: colorByKey(c.color)?.hex ?? "#D8E6FF" }} />{c.name}
+            </button>
+          ))}
+        </div>
+      )}
 
       <section className="gsum" aria-label="Resumen del mes">
         <div className="gmain">
@@ -262,7 +267,28 @@ export default function Repostajes() {
         <div className="overlay" onClick={() => setSheet(null)}>
           <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <div className="grab" aria-hidden="true" />
-            {sheet.mode === "pick" ? (
+            {sheet.mode === "month" ? (
+              <>
+                <div className="yrow">
+                  <button className="mbtn" aria-label="Año anterior" onClick={() => setPickYear(pickYear - 1)}>‹</button>
+                  <h2>{pickYear}</h2>
+                  <button className="mbtn" aria-label="Año siguiente" disabled={pickYear >= new Date().getFullYear()} onClick={() => setPickYear(pickYear + 1)}>›</button>
+                </div>
+                <div className="mgrid">
+                  {Array.from({ length: 12 }, (_, i) => {
+                    const k = `${pickYear}-${pad(i + 1)}`;
+                    const label = new Date(pickYear, i, 1).toLocaleDateString("es-ES", { month: "short" }).replace(".", "");
+                    return (
+                      <button key={k} className={`mcell ${k === month ? "on" : ""}`} disabled={k > now} onClick={() => { setMonth(k); setSheet(null); }}>
+                        {label.charAt(0).toUpperCase() + label.slice(1)}
+                        {withData.has(k) && <i aria-label="con repostajes" />}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button className="dangerlink" style={{ color: "#4a463f" }} onClick={() => { setMonth(now); setSheet(null); }}>Ir al mes actual</button>
+              </>
+            ) : sheet.mode === "pick" ? (
               <>
                 <h2>¿Qué coche?</h2>
                 <div className="pickgrid">

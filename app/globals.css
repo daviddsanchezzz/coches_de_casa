@@ -251,3 +251,23 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 .gtoast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #2b2a33; color: #fff; padding: 12px 20px; border-radius: 22px; font-weight: 800; font-size: 14px; z-index: 1100; }
 .gtoast.bad { background: #7a2410; }
 .gas .seg { margin-bottom: 2px; }
+
+/* ---------- Arreglos de la hoja y selector de mes ---------- */
+.sheet { overflow-x: hidden; box-sizing: border-box; }
+.sheet .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.sheet .ffld, .sheet .ffld input { min-width: 0; width: 100%; box-sizing: border-box; }
+.sheet .ffld input[type="date"] { -webkit-appearance: none; appearance: none; text-align: left; font-size: 16px; }
+.mnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mnav .mbtn { width: 40px; height: 40px; background: #fff; box-shadow: 0 2px 8px rgba(120, 80, 40, 0.1); flex: none; }
+.mnav .mbtn:disabled { opacity: 0.35; }
+.mlabel { flex: 1; height: 40px; border: 0; border-radius: 20px; background: #fff; font: inherit; font-size: 16px; font-weight: 800; color: #2b2a33; cursor: pointer; box-shadow: 0 2px 8px rgba(120, 80, 40, 0.1); }
+.mlabel span { font-size: 11px; opacity: 0.6; margin-left: 4px; }
+.fchips.scroll { justify-content: flex-start; flex: none; padding: 2px 0 6px; margin: 0 -20px; padding-left: 20px; padding-right: 20px; scrollbar-width: none; }
+.fchips.scroll::-webkit-scrollbar { display: none; }
+.yrow { display: flex; align-items: center; justify-content: space-between; }
+.yrow .mbtn { background: #fff; box-shadow: 0 2px 8px rgba(120, 80, 40, 0.1); }
+.mgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mcell { position: relative; height: 54px; border: 2px solid #E3CFB4; border-radius: 16px; background: #fff; font: inherit; font-size: 16px; font-weight: 800; color: #2b2a33; cursor: pointer; }
+.mcell.on { background: #2b2a33; border-color: #2b2a33; color: #fff; }
+.mcell:disabled { opacity: 0.3; cursor: default; }
+.mcell i { position: absolute; left: 50%; bottom: 7px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #E4572E; }
