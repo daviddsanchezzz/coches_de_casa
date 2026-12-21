@@ -7,27 +7,9 @@ type Car = { id: string; name: string };
 type Person = { id: string; name: string; token: string; is_admin: boolean };
 type Garage = { lat: number; lng: number; radius: number } | null;
 
-const TINTS = ["#FFD3C2", "#D8E6FF", "#CDEFD3", "#FFE9A8", "#E7D6FF", "#FFD6E7"];
-const tint = (i: number) => TINTS[i % TINTS.length];
-
-const Icon = {
-  back: <path d="M15 5l-7 7 7 7" />,
-  lock: <><rect x="5" y="11" width="14" height="9" rx="3" /><path d="M8 11V8a4 4 0 018 0v3" /></>,
-  trash: <><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /></>,
-  link: <><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" /></>,
-  share: <><path d="M12 15V4" /><path d="M8 8l4-4 4 4" /><path d="M5 13v6h14v-6" /></>,
-  refresh: <><path d="M20 11a8 8 0 10-2.3 5.7" /><path d="M20 4v7h-7" /></>,
-  pin: <><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.800 12 21 12 21z" /><circle cx="12" cy="9.500" r="2.500" /></>,
-  car: <><path d="M4 15v-3l2-5h12l2 5v3" /><path d="M3 15h18v3H3z" /><circle cx="7.500" cy="18" r="1.500" /><circle cx="16.500" cy="18" r="1.500" /></>,
-  plus: <><path d="M12 5v14" /><path d="M5 12h14" /></>,
-  check: <path d="M5 12l5 5 9-10" />,
-};
-
-function Ic({ n, size = 20, color = "currentColor" }: { n: keyof typeof Icon; size?: number; color?: string }) {
+function Back() {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {Icon[n]}
-    </svg>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
   );
 }
 
@@ -121,191 +103,126 @@ export default function Admin() {
 
   if (!ready) {
     return (
-      <main className="wrap center">
-        <div className="spinner" role="status" aria-label="Cargando" />
-      </main>
+      <div className="adm"><div className="loading"><div className="spinner" role="status" aria-label="Cargando" /></div></div>
     );
   }
 
   return (
-    <main className="wrap">
-      <header className="head">
-        <a className="gear" href="/" aria-label="Volver">
-          <Ic n="back" size={22} color="#2b2a33" />
-        </a>
-        <div className="grow">
+    <div className="adm">
+      <main className="page">
+        <div className="bar">
+          <a className="back" href="/" aria-label="Volver"><Back /></a>
           <h1>Ajustes</h1>
-          <p className="sub lockline"><Ic n="lock" size={14} /> Solo tú puedes ver esta pantalla</p>
-        </div>
-      </header>
-
-      <div className="stats" aria-label="Resumen">
-        <span className="stat"><b>{cars.length}</b> {cars.length === 1 ? "coche" : "coches"}</span>
-        <span className="stat"><b>{people.length}</b> {people.length === 1 ? "persona" : "personas"}</span>
-        <span className={`stat ${garage ? "ok" : "warn"}`}>{garage ? "Garaje fijado" : "Garaje sin fijar"}</span>
-      </div>
-
-      {/* COCHES */}
-      <section className="card pad" aria-labelledby="h-cars">
-        <div className="sec-head">
-          <span className="sec-ico" style={{ background: "#D8E6FF" }}><Ic n="car" size={22} /></span>
-          <div className="grow">
-            <h2 id="h-cars">Coches</h2>
-            <p className="sub">Cada coche tiene su pegatina NFC</p>
-          </div>
         </div>
 
-        {cars.map((c, i) => (
-          <div className="tile" key={c.id}>
-            <div className="row">
-              <span className="av square" style={{ background: tint(i + 1) }}><Ic n="car" size={22} /></span>
-              <input
-                className="plain"
-                aria-label={`Nombre del coche ${c.name}`}
-                defaultValue={c.name}
-                maxLength={40}
-                onBlur={(e) => {
-                  const v = e.target.value.trim();
-                  if (v && v !== c.name) act({ action: "renameCar", id: c.id, name: v }, undefined, "Nombre guardado");
-                  else e.target.value = c.name;
-                }}
-              />
-              <button
-                className="iconbtn danger"
-                aria-label={`Borrar ${c.name}`}
-                onClick={() => act({ action: "deleteCar", id: c.id }, `¿Borrar el coche ${c.name}? Se pierde su aparcamiento guardado y su pegatina dejará de funcionar.`, "Coche borrado")}
-              >
-                <Ic n="trash" size={20} />
-              </button>
+        <h2 className="label">Coches</h2>
+        <div className="group">
+          {cars.map((c) => (
+            <div className="li" key={c.id}>
+              <div className="line">
+                <input
+                  className="name"
+                  aria-label={`Nombre del coche ${c.name}`}
+                  defaultValue={c.name}
+                  maxLength={40}
+                  onBlur={(e) => {
+                    const v = e.target.value.trim();
+                    if (v && v !== c.name) act({ action: "renameCar", id: c.id, name: v }, undefined, "Guardado");
+                    else e.target.value = c.name;
+                  }}
+                />
+              </div>
+              <div className="acts">
+                <button className="act" onClick={() => copy(`${origin}/aparcar?coche=${c.id}`, "Enlace de la pegatina copiado")}>Copiar enlace de la pegatina</button>
+                <button className="act danger" onClick={() => act({ action: "deleteCar", id: c.id }, `¿Borrar el coche ${c.name}? Se pierde su aparcamiento guardado y su pegatina dejará de funcionar.`, "Coche borrado")}>Borrar</button>
+              </div>
             </div>
-            <button className="chip" onClick={() => copy(`${origin}/aparcar?coche=${c.id}`, "Enlace de la pegatina copiado")}>
-              <Ic n="link" size={16} /> Copiar enlace de la pegatina
-            </button>
-          </div>
-        ))}
-
-        <form
-          className="addrow"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (await act({ action: "addCar", name: newCar }, undefined, "Coche añadido")) setNewCar("");
-          }}
-        >
-          <input aria-label="Nuevo coche" placeholder="Nuevo coche (p. ej. Seat)" value={newCar} maxLength={40} onChange={(e) => setNewCar(e.target.value)} />
-          <button className="iconbtn solid" type="submit" aria-label="Añadir coche" disabled={!newCar.trim()}><Ic n="plus" size={22} /></button>
-        </form>
-      </section>
-
-      {/* FAMILIA */}
-      <section className="card pad" aria-labelledby="h-people">
-        <div className="sec-head">
-          <span className="sec-ico" style={{ background: "#FFD3C2" }}><span className="emoji" aria-hidden="true">👨‍👩‍👧</span></span>
-          <div className="grow">
-            <h2 id="h-people">Familia</h2>
-            <p className="sub">Cada uno abre su enlace una vez y listo</p>
-          </div>
+          ))}
+          <form
+            className="add"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (await act({ action: "addCar", name: newCar }, undefined, "Coche añadido")) setNewCar("");
+            }}
+          >
+            <input aria-label="Nuevo coche" placeholder="Añadir coche" value={newCar} maxLength={40} onChange={(e) => setNewCar(e.target.value)} />
+            <button type="submit" disabled={!newCar.trim()}>Añadir</button>
+          </form>
         </div>
+        <p className="foot">Cada coche tiene su propia pegatina NFC con este enlace.</p>
 
-        {people.map((p, i) => {
-          const mine = p.id === meId;
-          return (
-            <div className="tile" key={p.id}>
-              <div className="row">
-                <span className="av" style={{ background: tint(i) }} aria-hidden="true">{p.name.charAt(0).toUpperCase()}</span>
-                <div className="grow">
+        <h2 className="label">Familia</h2>
+        <div className="group">
+          {people.map((p) => {
+            const mine = p.id === meId;
+            return (
+              <div className="li" key={p.id}>
+                <div className="line">
                   <input
-                    className="plain"
+                    className="name"
                     aria-label={`Nombre de ${p.name}`}
                     defaultValue={p.name}
                     maxLength={40}
                     onBlur={(e) => {
                       const v = e.target.value.trim();
-                      if (v && v !== p.name) act({ action: "renamePerson", id: p.id, name: v }, undefined, "Nombre guardado");
+                      if (v && v !== p.name) act({ action: "renamePerson", id: p.id, name: v }, undefined, "Guardado");
                       else e.target.value = p.name;
                     }}
                   />
-                  {(mine || p.is_admin) && <span className="badge">{mine ? "Tú · administrador" : "Administrador"}</span>}
+                  {(mine || p.is_admin) && <span className="meta">Administrador</span>}
                 </div>
-                {!mine && (
-                  <button
-                    className="iconbtn danger"
-                    aria-label={`Quitar a ${p.name}`}
-                    onClick={() => act({ action: "deletePerson", id: p.id }, `¿Quitar el acceso a ${p.name}? Su enlace dejará de funcionar.`, `${p.name} ya no tiene acceso`)}
-                  >
-                    <Ic n="trash" size={20} />
-                  </button>
-                )}
+                <div className="acts">
+                  <button className="act" onClick={() => share(p)}>Compartir</button>
+                  <button className="act" onClick={() => copy(`${origin}/?t=${p.token}`, "Enlace copiado")}>Copiar enlace</button>
+                  <button className="act dim" onClick={() => act({ action: "regenToken", id: p.id }, `¿Generar un enlace nuevo para ${p.name}? El anterior dejará de funcionar.`, "Enlace nuevo generado")}>Renovar</button>
+                  {!mine && (
+                    <button className="act danger" onClick={() => act({ action: "deletePerson", id: p.id }, `¿Quitar el acceso a ${p.name}? Su enlace dejará de funcionar.`, `${p.name} ya no tiene acceso`)}>Quitar</button>
+                  )}
+                </div>
               </div>
-              <div className="actions2">
-                <button className="chip primary" onClick={() => share(p)}><Ic n="share" size={16} /> Compartir enlace</button>
-                <button className="chip" onClick={() => copy(`${origin}/?t=${p.token}`, "Enlace copiado")}><Ic n="link" size={16} /> Copiar</button>
-                <button
-                  className="chip"
-                  aria-label={`Generar un enlace nuevo para ${p.name}`}
-                  onClick={() => act({ action: "regenToken", id: p.id }, `¿Generar un enlace nuevo para ${p.name}? El anterior dejará de funcionar.`, "Enlace nuevo generado")}
-                >
-                  <Ic n="refresh" size={16} /> Renovar
-                </button>
-              </div>
-            </div>
-          );
-        })}
-
-        <form
-          className="addrow"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (await act({ action: "addPerson", name: newPerson }, undefined, "Persona añadida")) setNewPerson("");
-          }}
-        >
-          <input aria-label="Nueva persona" placeholder="Nueva persona (p. ej. Mamá)" value={newPerson} maxLength={40} onChange={(e) => setNewPerson(e.target.value)} />
-          <button className="iconbtn solid" type="submit" aria-label="Añadir persona" disabled={!newPerson.trim()}><Ic n="plus" size={22} /></button>
-        </form>
-      </section>
-
-      {/* GARAJE */}
-      <section className="card pad" aria-labelledby="h-garage">
-        <div className="sec-head">
-          <span className="sec-ico" style={{ background: "#FFE9A8" }}><Ic n="pin" size={22} /></span>
-          <div className="grow">
-            <h2 id="h-garage">Garaje</h2>
-            <p className="sub">Para saber cuándo un coche está dentro</p>
-          </div>
+            );
+          })}
+          <form
+            className="add"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (await act({ action: "addPerson", name: newPerson }, undefined, "Persona añadida")) setNewPerson("");
+            }}
+          >
+            <input aria-label="Nueva persona" placeholder="Añadir persona" value={newPerson} maxLength={40} onChange={(e) => setNewPerson(e.target.value)} />
+            <button type="submit" disabled={!newPerson.trim()}>Añadir</button>
+          </form>
         </div>
+        <p className="foot">Cada persona abre su enlace una vez en su móvil y queda guardado. Si renuevas el enlace o quitas a alguien, el anterior deja de funcionar.</p>
 
-        <div className={`gstate ${garage ? "ok" : "warn"}`}>
-          {garage ? (
-            <>
-              <span className="gdot"><Ic n="check" size={16} color="#14532d" /></span>
-              <div className="grow">
-                <b>Ubicación guardada</b>
+        <h2 className="label">Garaje</h2>
+        <div className="group">
+          <div className="li">
+            <div className="kv">
+              Ubicación
+              {garage ? (
                 <a href={`https://www.google.com/maps?q=${garage.lat},${garage.lng}`} target="_blank" rel="noreferrer">Ver en el mapa</a>
-              </div>
-            </>
-          ) : (
-            <div className="grow">
-              <b>Aún no está fijado</b>
-              <span>Ponte en la puerta del garaje y pulsa el botón.</span>
+              ) : (
+                <span>Sin fijar</span>
+              )}
             </div>
-          )}
-        </div>
-
-        <div className="slider">
-          <label htmlFor="radius">Radio de detección <b>{radius} m</b></label>
-          <input id="radius" type="range" min={10} max={150} step={5} value={radius} onChange={(e) => setRadius(Number(e.target.value))} />
-          <p className="note">Si el coche aparca dentro de este radio, cuenta como garaje.</p>
-        </div>
-
-        <button className="btn dark" onClick={useHere}><Ic n="pin" size={18} /> {garage ? "Actualizar con mi ubicación" : "Usar mi ubicación actual"}</button>
-        {garage && (
-          <div className="actions2">
-            <button className="chip" onClick={() => act({ action: "setGarage", lat: garage.lat, lng: garage.lng, radius }, undefined, "Radio guardado")}>Guardar radio</button>
-            <button className="chip" onClick={() => act({ action: "setGarage", clear: true }, "¿Quitar la ubicación del garaje?", "Ubicación quitada")}>Quitar ubicación</button>
           </div>
+          <div className="li">
+            <div className="kv">Radio <span>{radius} m</span></div>
+            <input aria-label="Radio de detección en metros" type="range" min={10} max={150} step={5} value={radius} onChange={(e) => setRadius(Number(e.target.value))} />
+          </div>
+        </div>
+        <p className="foot">{garage ? "Si un coche aparca dentro del radio, cuenta como garaje." : "Colócate en la puerta del garaje y pulsa el botón. Si un coche aparca dentro del radio, cuenta como garaje."}</p>
+        <button className="primary" onClick={useHere}>{garage ? "Actualizar con mi ubicación" : "Usar mi ubicación actual"}</button>
+        {garage && (
+          <>
+            <button className="secondary" onClick={() => act({ action: "setGarage", lat: garage.lat, lng: garage.lng, radius }, undefined, "Radio guardado")}>Guardar radio</button>
+            <button className="secondary" onClick={() => act({ action: "setGarage", clear: true }, "¿Quitar la ubicación del garaje?", "Ubicación quitada")}>Quitar ubicación</button>
+          </>
         )}
-      </section>
 
-      {toast && <div className={`toast ${toast.bad ? "bad" : ""}`} role="status">{toast.text}</div>}
-    </main>
+        {toast && <div className={`toast ${toast.bad ? "bad" : ""}`} role="status">{toast.text}</div>}
+      </main>
+    </div>
   );
 }
