@@ -295,7 +295,7 @@ export default function Gastos() {
         )}
       </section>
 
-      {msg && <div role="status" style={{ position: "fixed", left: "50%", bottom: 24, transform: "translateX(-50%)", background: msg.bad ? "#7a2410" : "#2b2a33", color: "#fff", padding: "12px 20px", borderRadius: 22, fontWeight: 800, fontSize: 14, zIndex: 1000 }}>{msg.t}</div>}
+      {msg && <div role="status" style={{ position: "fixed", left: "50%", bottom: "calc(104px + env(safe-area-inset-bottom))", transform: "translateX(-50%)", background: msg.bad ? "#7a2410" : "#2b2a33", color: "#fff", padding: "12px 20px", borderRadius: 22, fontWeight: 800, fontSize: 14, zIndex: 1000 }}>{msg.t}</div>}
     </main>
   );
 }

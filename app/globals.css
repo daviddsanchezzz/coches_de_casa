@@ -5,7 +5,7 @@ body {
   color: #2b2a33;
   font-family: "Nunito", system-ui, -apple-system, sans-serif;
 }
-.wrap { max-width: 460px; margin: 0 auto; padding: 28px 20px 40px; display: flex; flex-direction: column; gap: 16px; min-height: 100dvh; }
+.wrap { max-width: 460px; margin: 0 auto; padding: 28px 20px calc(120px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; min-height: 100dvh; }
 .head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
 .logo { width: 48px; height: 48px; border-radius: 16px; background: #FFD9A8; display: flex; align-items: center; justify-content: center; flex: none; }
 h1 { margin: 0; font-size: 26px; line-height: 1.1; font-weight: 800; }
@@ -59,7 +59,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 
 /* ---------- Ajustes ---------- */
 .adm { background: #FAF6F0; min-height: 100dvh; color: #1d1c22; -webkit-font-smoothing: antialiased; }
-.adm .page { max-width: 460px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 18px 56px; }
+.adm .page { max-width: 460px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 18px calc(120px + env(safe-area-inset-bottom)); }
 .adm .bar { display: flex; align-items: center; gap: 10px; margin: 4px 0 6px; }
 .adm .back { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #1d1c22; background: #fff; border-radius: 50%; box-shadow: 0 1px 2px rgba(60,40,10,.06), 0 4px 14px rgba(60,40,10,.06); flex: none; }
 .adm h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
@@ -99,7 +99,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 .adm .primary { width: 100%; min-height: 52px; margin-top: 14px; border: 0; border-radius: 26px; background: #E4572E; color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px rgba(228,87,46,.28); }
 .adm .secondary { background: none; border: 0; margin: 8px auto 0; display: block; font: inherit; font-size: 14px; font-weight: 700; color: #6b665c; cursor: pointer; padding: 8px; }
 .adm :focus-visible { outline: 2px solid #1d1c22; outline-offset: 2px; border-radius: 8px; }
-.adm .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100% - 32px); background: #1d1c22; color: #fff; padding: 12px 20px; border-radius: 22px; font-size: 14px; font-weight: 700; z-index: 1000; text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,.25); }
+.adm .toast { position: fixed; left: 50%; bottom: calc(104px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100% - 32px); background: #1d1c22; color: #fff; padding: 12px 20px; border-radius: 22px; font-size: 14px; font-weight: 700; z-index: 1000; text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,.25); }
 .adm .toast.bad { background: #A33A1B; }
 .adm .loading { min-height: 100dvh; display: flex; align-items: center; justify-content: center; }
 .adm .title { font-size: 17px; line-height: 1.2; font-weight: 700; }
@@ -188,3 +188,11 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 .seg button { height: 42px; border: 0; border-radius: 12px; background: transparent; font: inherit; font-size: 14px; font-weight: 800; color: #6a645a; cursor: pointer; }
 .seg button.on { background: #fff; color: #2b2a33; box-shadow: 0 2px 8px rgba(120,80,40,.12); }
 .ffld input[type="date"] { font-size: 17px; }
+
+/* ---------- Barra de pestañas (estilo iPhone) ---------- */
+.tabbar { position: fixed; z-index: 900; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)); width: min(calc(100% - 28px), 432px); display: flex; gap: 2px; padding: 6px; border-radius: 34px; background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: saturate(180%) blur(22px); backdrop-filter: saturate(180%) blur(22px); border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 10px 34px rgba(60, 40, 10, 0.16), 0 1px 3px rgba(60, 40, 10, 0.08); }
+.tab { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 60px; border-radius: 28px; color: #7a746a; text-decoration: none; font-size: 11px; font-weight: 800; letter-spacing: 0.01em; -webkit-tap-highlight-color: transparent; transition: background 0.18s, color 0.18s; }
+.tab.on { background: rgba(43, 42, 51, 0.09); color: #1d1c22; }
+.tab.on svg { color: #E4572E; }
+.tab:focus-visible { outline: 3px solid #1b4a9c; outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { .tab { transition: none; } }

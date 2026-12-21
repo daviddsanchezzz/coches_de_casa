@@ -153,8 +153,6 @@ export default function Repostar() {
         <button className="btn dark" type="submit" disabled={busy || (!liters && !euros)}>{busy ? "Guardando…" : "Guardar repostaje"}</button>
       </form>
 
-      <a className="btn ghost" href="/repostajes">Ver gasto por mes</a>
-
       {rows.length > 0 && (
         <section className="card pad" aria-label="Historial">
           <h2>Historial</h2>
@@ -173,7 +171,7 @@ export default function Repostar() {
         </section>
       )}
 
-      {msg && <div className={`toast ${msg.bad ? "bad" : ""}`} role="status" style={{ position: "fixed", left: "50%", bottom: 24, transform: "translateX(-50%)", background: msg.bad ? "#7a2410" : "#2b2a33", color: "#fff", padding: "12px 20px", borderRadius: 22, fontWeight: 800, fontSize: 14, zIndex: 1000 }}>{msg.t}</div>}
+      {msg && <div className={`toast ${msg.bad ? "bad" : ""}`} role="status" style={{ position: "fixed", left: "50%", bottom: "calc(104px + env(safe-area-inset-bottom))", transform: "translateX(-50%)", background: msg.bad ? "#7a2410" : "#2b2a33", color: "#fff", padding: "12px 20px", borderRadius: 22, fontWeight: 800, fontSize: 14, zIndex: 1000 }}>{msg.t}</div>}
     </main>
   );
 }

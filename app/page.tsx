@@ -216,8 +216,6 @@ export default function Home() {
         <p className="hint">Todavía no hay coches. {me?.is_admin ? "Añádelos en Ajustes." : "Pídele al administrador que los añada."}</p>
       )}
 
-      <a className="btn ghost" href="/repostajes">Gasolina del mes</a>
-
       <p className="hint">
         <svg width="26" height="26" viewBox="0 0 24 24" stroke="#6a645a" {...stroke} aria-hidden="true" style={{ flex: "none" }}>
           <path d="M6 8a6 6 0 0 1 0 8" />
