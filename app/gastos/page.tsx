@@ -203,9 +203,6 @@ export default function Gastos() {
   return (
     <main className="wrap">
       <header className="head">
-        <a className="gear" href="/" aria-label="Volver">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2b2a33" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-        </a>
         <div className="grow">
           <h1>Gastos</h1>
           <p className="sub">Revisiones, seguro y reparaciones</p>
@@ -295,7 +292,7 @@ export default function Gastos() {
         )}
       </section>
 
-      {msg && <div role="status" style={{ position: "fixed", left: "50%", bottom: "calc(104px + env(safe-area-inset-bottom))", transform: "translateX(-50%)", background: msg.bad ? "#7a2410" : "#2b2a33", color: "#fff", padding: "12px 20px", borderRadius: 22, fontWeight: 800, fontSize: 14, zIndex: 1000 }}>{msg.t}</div>}
+      {msg && <div role="status" style={{ position: "fixed", left: "50%", bottom: "calc(80px + env(safe-area-inset-bottom))", transform: "translateX(-50%)", background: msg.bad ? "#7a2410" : "#2b2a33", color: "#fff", padding: "12px 20px", borderRadius: 22, fontWeight: 800, fontSize: 14, zIndex: 1000 }}>{msg.t}</div>}
     </main>
   );
 }

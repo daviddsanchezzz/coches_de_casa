@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const P = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -13,7 +14,7 @@ const ICONS: Record<string, React.ReactNode> = {
 };
 
 const TABS = [
-  { href: "/", label: "Inicio", icon: "home", match: (p: string) => p === "/" },
+  { href: "/", label: "Aparcamiento", icon: "home", match: (p: string) => p === "/" },
   { href: "/repostajes", label: "Gasolina", icon: "fuel", match: (p: string) => p.startsWith("/repostaj") || p.startsWith("/repostar") },
   { href: "/gastos", label: "Gastos", icon: "calendar", match: (p: string) => p.startsWith("/gastos") },
   { href: "/admin", label: "Ajustes", icon: "gear", match: (p: string) => p.startsWith("/admin"), admin: true },
@@ -23,12 +24,23 @@ export default function TabBar() {
   const path = usePathname() ?? "/";
   const [admin, setAdmin] = useState(false);
 
+  // Recuerda si eres administrador para que "Ajustes" no parpadee entre pantallas
+  useLayoutEffect(() => {
+    try {
+      if (localStorage.getItem("cc_admin") === "1") setAdmin(true);
+    } catch {}
+  }, []);
+
   useEffect(() => {
     let off = false;
     fetch("/api/state", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
-        if (!off) setAdmin(!!j?.me?.is_admin);
+        if (off || !j?.me) return;
+        setAdmin(!!j.me.is_admin);
+        try {
+          localStorage.setItem("cc_admin", j.me.is_admin ? "1" : "0");
+        } catch {}
       })
       .catch(() => {});
     return () => {
@@ -44,10 +56,10 @@ export default function TabBar() {
       {TABS.filter((t) => !t.admin || admin).map((t) => {
         const on = t.match(path);
         return (
-          <a key={t.href} href={t.href} className={`tab ${on ? "on" : ""}`} aria-current={on ? "page" : undefined}>
-            <svg width="24" height="24" viewBox="0 0 24 24" {...P} aria-hidden="true">{ICONS[t.icon]}</svg>
+          <Link key={t.href} href={t.href} prefetch={false} className={`tab ${on ? "on" : ""}`} aria-current={on ? "page" : undefined}>
+            <svg width="22" height="22" viewBox="0 0 24 24" {...P} aria-hidden="true">{ICONS[t.icon]}</svg>
             <span>{t.label}</span>
-          </a>
+          </Link>
         );
       })}
     </nav>

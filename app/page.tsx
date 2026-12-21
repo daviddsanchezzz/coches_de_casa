@@ -118,7 +118,7 @@ export default function Home() {
           </svg>
         </div>
         <div className="grow">
-          <h1>Coches de casa</h1>
+          <h1>Aparcamiento</h1>
           <p className="sub">
             {me ? `Hola, ${me.name}` : "Cargando…"}
             {updated
@@ -126,14 +126,6 @@ export default function Home() {
               : ""}
           </p>
         </div>
-        {me?.is_admin && (
-          <a className="gear" href="/admin" aria-label="Ajustes">
-            <svg width="24" height="24" viewBox="0 0 24 24" stroke="#2b2a33" {...stroke} aria-hidden="true">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
-            </svg>
-          </a>
-        )}
       </header>
 
       {error && <p className="err" role="alert">{error}</p>}
@@ -190,7 +182,6 @@ export default function Home() {
                 <p>{text}</p>
               </div>
             </div>
-            <div className="carlinks"><a href={`/repostar?coche=${c.id}`}>Repostar</a><a href={`/gastos?coche=${c.id}`}>Gastos y revisiones</a></div>
             {parked && (
               <div className="actions">
                 {onStreet && r!.lat !== null && r!.lng !== null && (

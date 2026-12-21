@@ -155,7 +155,6 @@ export default function Admin() {
     <div className="adm">
       <main className="page">
         <div className="bar">
-          <a className="back" href="/" aria-label="Volver"><Back /></a>
           <h1>Ajustes</h1>
         </div>
 

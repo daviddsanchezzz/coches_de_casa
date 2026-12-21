@@ -31,6 +31,7 @@ export default function Repostajes() {
   const [cars, setCars] = useState<Car[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
   const [month, setMonth] = useState(keyOf(new Date()));
+  const [pick, setPick] = useState(false);
   const started = useRef(false);
 
   useEffect(() => {
@@ -96,14 +97,25 @@ export default function Repostajes() {
   return (
     <main className="wrap">
       <header className="head">
-        <a className="gear" href="/" aria-label="Volver">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2b2a33" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-        </a>
         <div className="grow">
           <h1>Gasolina</h1>
           <p className="sub">Lo que se ha echado cada mes</p>
         </div>
       </header>
+
+      {cars.length === 1 && <a className="btn dark fillbtn" href={`/repostar?coche=${cars[0].id}`}>Repostar</a>}
+      {cars.length > 1 && (
+        <div className="fillwrap">
+          <button className="btn dark fillbtn" aria-expanded={pick} onClick={() => setPick(!pick)}>{pick ? "¿Qué coche?" : "Repostar"}</button>
+          {pick && (
+            <div className="actions">
+              {cars.map((c) => (
+                <a key={c.id} className="btn ghost" href={`/repostar?coche=${c.id}`}>{c.name}</a>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="monthnav">
         <button className="mbtn" aria-label="Mes anterior" disabled={month <= first} onClick={() => setMonth(shift(month, -1))}>‹</button>
