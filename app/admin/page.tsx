@@ -161,7 +161,7 @@ export default function Admin() {
   if (!ready) {
     return (
       <div className="adm"><main className="page" aria-busy="true">
-        <div className="bar"><h1>Ajustes</h1></div>
+        <header className="head"><div className="grow"><h1>Ajustes</h1><p className="sub">Coches, familia y garaje</p></div></header>
         <div className="skel" style={{ height: 200, marginTop: 24 }} />
         <div className="skel" style={{ height: 260, marginTop: 20 }} />
       </main></div>
@@ -171,9 +171,12 @@ export default function Admin() {
   return (
     <div className="adm">
       <main className="page">
-        <div className="bar">
-          <h1>Ajustes</h1>
-        </div>
+        <header className="head">
+          <div className="grow">
+            <h1>Ajustes</h1>
+            <p className="sub">Coches, familia y garaje</p>
+          </div>
+        </header>
 
         <div className="sec"><h2>Coches</h2><span>{cars.length}</span></div>
         <div className="group">
