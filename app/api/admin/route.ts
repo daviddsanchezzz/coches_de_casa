@@ -59,23 +59,13 @@ export async function POST(req: Request) {
       if (!name) return bad("falta el nombre");
       const id = randomUUID().replace(/-/g, "").slice(0, 12);
       const token = randomBytes(24).toString("hex");
-      const { error } = await sb.from("parking_people").insert({ id, name, token, is_admin: !!b.is_admin });
+      const { error } = await sb.from("parking_people").insert({ id, name, token, is_admin: false });
       return error ? bad(error.message, 500) : Response.json({ ok: true, id });
     }
     case "renamePerson": {
       const name = clean(b.name);
       if (!name) return bad("falta el nombre");
       const { error } = await sb.from("parking_people").update({ name }).eq("id", b.id);
-      return error ? bad(error.message, 500) : Response.json({ ok: true });
-    }
-    case "setAdmin": {
-      if (!b.is_admin) {
-        const { data: admins } = await sb.from("parking_people").select("id").eq("is_admin", true);
-        if ((admins ?? []).length <= 1 && (admins ?? []).some((a) => a.id === b.id)) {
-          return bad("Tiene que quedar al menos un administrador.");
-        }
-      }
-      const { error } = await sb.from("parking_people").update({ is_admin: !!b.is_admin }).eq("id", b.id);
       return error ? bad(error.message, 500) : Response.json({ ok: true });
     }
     case "regenToken": {
