@@ -56,6 +56,9 @@ export async function PATCH(req: Request) {
   const me = await getPerson(req);
   if (!me) return unauthorized();
   const b = await req.json().catch(() => ({}));
+  const sb = db();
+  const { data: row } = await sb.from("parking_events").select("id,person").eq("id", b.id).maybeSingle();
+  if (!row) return bad("no existe", 404);
   const patch: Record<string, unknown> = {};
   if (typeof b.done === "boolean") patch.done = b.done;
   if ("amount" in b) {
@@ -63,8 +66,23 @@ export async function PATCH(req: Request) {
     if (Number.isNaN(a) || (a !== null && (a < 0 || a > 100000))) return bad("El importe no parece correcto.");
     patch.amount = a === null ? null : Math.round(a * 100) / 100;
   }
+  const full = "kind" in b || "title" in b || "date" in b || "notes" in b;
+  if (full) {
+    if (row.person !== me.id && !me.is_admin) return bad("Solo puedes editar lo que has añadido tú.", 403);
+    if ("kind" in b) patch.kind = KINDS.some((k) => k.key === b.kind) ? b.kind : "otro";
+    if ("title" in b) {
+      const t = text(b.title, 60);
+      if (!t) return bad("Ponle un título.");
+      patch.title = t;
+    }
+    if ("date" in b) {
+      if (!isDate(b.date)) return bad("Fecha no válida.");
+      patch.date = b.date;
+    }
+    if ("notes" in b) patch.notes = text(b.notes, 200) || null;
+  }
   if (!Object.keys(patch).length) return bad("nada que cambiar");
-  const { error } = await db().from("parking_events").update(patch).eq("id", b.id);
+  const { error } = await sb.from("parking_events").update(patch).eq("id", row.id);
   return error ? bad(error.message, 500) : Response.json({ ok: true });
 }
 
