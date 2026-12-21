@@ -168,7 +168,7 @@ export default function Admin() {
             return (
               <div className="li" key={c.id}>
                 <div className="line">
-                  <span className="av car" style={col ? { background: col.hex, color: col.key === "blanco" || col.key === "amarillo" || col.key === "plata" || col.key === "beige" ? "#232328" : "#fff", boxShadow: "inset 0 0 0 1px rgba(0,0,0,.08)" } : undefined}>{c.logo ? <img className="carlogo" src={c.logo} alt="" /> : <CarIc />}</span>
+                  <span className="av car" style={col ? { background: col.hex, color: col.key === "blanco" || col.key === "amarillo" || col.key === "plata" || col.key === "beige" ? "#232328" : "#fff", boxShadow: "inset 0 0 0 1px rgba(0,0,0,.08)" } : undefined}>{c.logo ? <span className="logodisc"><img className="carlogo" src={c.logo} alt="" /></span> : <CarIc />}</span>
                   <div className="who">
                     <b className="title">{c.name}</b>
                     <span className="meta">{sub}</span>
@@ -207,7 +207,7 @@ export default function Admin() {
                       Logo o imagen
                       <div className="logorow">
                         <span className="av car big" style={colorByKey(draft.color) ? { background: colorByKey(draft.color)!.hex, boxShadow: "inset 0 0 0 1px rgba(0,0,0,.08)" } : undefined}>
-                          {draft.logo ? <img className="carlogo" src={draft.logo} alt="" /> : <CarIc />}
+                          {draft.logo ? <span className="logodisc"><img className="carlogo" src={draft.logo} alt="" /></span> : <CarIc />}
                         </span>
                         <label className="pill filebtn">
                           {draft.logo ? "Cambiar" : "Subir imagen"}

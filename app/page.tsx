@@ -180,19 +180,13 @@ export default function Home() {
           <section className="card car" key={c.id}>
             <div className="car-top">
               <div className="avatar" style={colorByKey(c.color) ? { background: colorByKey(c.color)!.hex, boxShadow: "inset 0 0 0 1px rgba(0,0,0,.1)" } : undefined}>
-                {c.logo ? <img className="carlogo" src={c.logo} alt="" /> : <svg width="26" height="26" viewBox="0 0 24 24" stroke={["negro", "azul", "rojo", "verde", "marron", "gris", "naranja"].includes(c.color ?? "") ? "#fff" : "#1b4a9c"} {...stroke} aria-hidden="true">
+                {c.logo ? <span className="logodisc"><img className="carlogo" src={c.logo} alt="" /></span> : <svg width="26" height="26" viewBox="0 0 24 24" stroke={["negro", "azul", "rojo", "verde", "marron", "gris", "naranja"].includes(c.color ?? "") ? "#fff" : "#1b4a9c"} {...stroke} aria-hidden="true">
                   <path d="M5 16V12l2-5h10l2 5v4" />
                   <path d="M3 16h18v3H3z" />
                 </svg>}
               </div>
               <div className="grow">
                 <h2>{c.name}</h2>
-                {([c.brand, c.model].filter(Boolean).length > 0 || c.plate) && (
-                  <p className="carmeta">
-                    {[c.brand, c.model].filter(Boolean).join(" ")}
-                    {c.plate && <> <span className="plate">{c.plate}</span></>}
-                  </p>
-                )}
                 <p>{text}</p>
               </div>
             </div>

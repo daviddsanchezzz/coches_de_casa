@@ -114,7 +114,8 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 .adm .primary.tight { margin-top: 4px; min-height: 48px; }
 .carmeta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .plate { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; padding: 2px 8px; border-radius: 6px; background: #fff; border: 1.5px solid #2b2a33; color: #2b2a33; }
-.carlogo { width: 68%; height: 68%; object-fit: contain; display: block; }
+.logodisc { width: 76%; height: 76%; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
+.carlogo { width: 74%; height: 74%; object-fit: contain; display: block; }
 .adm .av.big { width: 56px; height: 56px; border-radius: 16px; }
 .adm .logorow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .adm .filebtn { display: inline-flex; align-items: center; cursor: pointer; position: relative; overflow: hidden; }
