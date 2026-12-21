@@ -153,6 +153,8 @@ export default function Repostar() {
         <button className="btn dark" type="submit" disabled={busy || (!liters && !euros)}>{busy ? "Guardando…" : "Guardar repostaje"}</button>
       </form>
 
+      <a className="btn ghost" href="/repostajes">Ver gasto por mes</a>
+
       {rows.length > 0 && (
         <section className="card pad" aria-label="Historial">
           <h2>Historial</h2>
