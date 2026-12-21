@@ -1,0 +1,9 @@
+{
+  "name": "Coches de casa",
+  "short_name": "Coches",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF6EC",
+  "theme_color": "#FFF6EC",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
