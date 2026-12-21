@@ -7,6 +7,13 @@ type Car = { id: string; name: string };
 type Person = { id: string; name: string; token: string; is_admin: boolean };
 type Garage = { lat: number; lng: number; radius: number } | null;
 
+const Trash = () => (
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /></svg>
+);
+const CarIc = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 15v-3l2-5h12l2 5v3" /><path d="M3 15h18v3H3z" /><circle cx="7.5" cy="18" r="1.5" /><circle cx="16.5" cy="18" r="1.5" /></svg>
+);
+
 function Back() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
@@ -115,26 +122,30 @@ export default function Admin() {
           <h1>Ajustes</h1>
         </div>
 
-        <h2 className="label">Coches</h2>
+        <div className="sec"><h2>Coches</h2><span>{cars.length}</span></div>
         <div className="group">
           {cars.map((c) => (
             <div className="li" key={c.id}>
               <div className="line">
-                <input
-                  className="name"
-                  aria-label={`Nombre del coche ${c.name}`}
-                  defaultValue={c.name}
-                  maxLength={40}
-                  onBlur={(e) => {
-                    const v = e.target.value.trim();
-                    if (v && v !== c.name) act({ action: "renameCar", id: c.id, name: v }, undefined, "Guardado");
-                    else e.target.value = c.name;
-                  }}
-                />
+                <span className="av car"><CarIc /></span>
+                <div className="who">
+                  <input
+                    className="name"
+                    aria-label={`Nombre del coche ${c.name}`}
+                    defaultValue={c.name}
+                    maxLength={40}
+                    onBlur={(e) => {
+                      const v = e.target.value.trim();
+                      if (v && v !== c.name) act({ action: "renameCar", id: c.id, name: v }, undefined, "Guardado");
+                      else e.target.value = c.name;
+                    }}
+                  />
+                  <span className="meta">Pegatina NFC</span>
+                </div>
+                <button className="iconbtn" aria-label={`Borrar ${c.name}`} onClick={() => act({ action: "deleteCar", id: c.id }, `¿Borrar el coche ${c.name}? Se pierde su aparcamiento guardado y su pegatina dejará de funcionar.`, "Coche borrado")}><Trash /></button>
               </div>
               <div className="acts">
-                <button className="act" onClick={() => copy(`${origin}/aparcar?coche=${c.id}`, "Enlace de la pegatina copiado")}>Copiar enlace de la pegatina</button>
-                <button className="act danger" onClick={() => act({ action: "deleteCar", id: c.id }, `¿Borrar el coche ${c.name}? Se pierde su aparcamiento guardado y su pegatina dejará de funcionar.`, "Coche borrado")}>Borrar</button>
+                <button className="pill" onClick={() => copy(`${origin}/aparcar?coche=${c.id}`, "Enlace de la pegatina copiado")}>Copiar enlace de la pegatina</button>
               </div>
             </div>
           ))}
@@ -149,35 +160,37 @@ export default function Admin() {
             <button type="submit" disabled={!newCar.trim()}>Añadir</button>
           </form>
         </div>
-        <p className="foot">Cada coche tiene su propia pegatina NFC con este enlace.</p>
 
-        <h2 className="label">Familia</h2>
+        <div className="sec"><h2>Familia</h2><span>{people.length}</span></div>
         <div className="group">
           {people.map((p) => {
             const mine = p.id === meId;
             return (
               <div className="li" key={p.id}>
                 <div className="line">
-                  <input
-                    className="name"
-                    aria-label={`Nombre de ${p.name}`}
-                    defaultValue={p.name}
-                    maxLength={40}
-                    onBlur={(e) => {
-                      const v = e.target.value.trim();
-                      if (v && v !== p.name) act({ action: "renamePerson", id: p.id, name: v }, undefined, "Guardado");
-                      else e.target.value = p.name;
-                    }}
-                  />
-                  {(mine || p.is_admin) && <span className="meta">Administrador</span>}
+                  <span className="av" aria-hidden="true">{p.name.charAt(0).toUpperCase()}</span>
+                  <div className="who">
+                    <input
+                      className="name"
+                      aria-label={`Nombre de ${p.name}`}
+                      defaultValue={p.name}
+                      maxLength={40}
+                      onBlur={(e) => {
+                        const v = e.target.value.trim();
+                        if (v && v !== p.name) act({ action: "renamePerson", id: p.id, name: v }, undefined, "Guardado");
+                        else e.target.value = p.name;
+                      }}
+                    />
+                    <span className={`meta ${p.is_admin ? "admin" : ""}`}>{p.is_admin ? "Administrador" : "Acceso por enlace"}</span>
+                  </div>
+                  {!mine && (
+                    <button className="iconbtn" aria-label={`Quitar a ${p.name}`} onClick={() => act({ action: "deletePerson", id: p.id }, `¿Quitar el acceso a ${p.name}? Su enlace dejará de funcionar.`, `${p.name} ya no tiene acceso`)}><Trash /></button>
+                  )}
                 </div>
                 <div className="acts">
-                  <button className="act" onClick={() => share(p)}>Compartir</button>
-                  <button className="act" onClick={() => copy(`${origin}/?t=${p.token}`, "Enlace copiado")}>Copiar enlace</button>
-                  <button className="act dim" onClick={() => act({ action: "regenToken", id: p.id }, `¿Generar un enlace nuevo para ${p.name}? El anterior dejará de funcionar.`, "Enlace nuevo generado")}>Renovar</button>
-                  {!mine && (
-                    <button className="act danger" onClick={() => act({ action: "deletePerson", id: p.id }, `¿Quitar el acceso a ${p.name}? Su enlace dejará de funcionar.`, `${p.name} ya no tiene acceso`)}>Quitar</button>
-                  )}
+                  <button className="pill solid" onClick={() => share(p)}>Compartir</button>
+                  <button className="pill" onClick={() => copy(`${origin}/?t=${p.token}`, "Enlace copiado")}>Copiar enlace</button>
+                  <button className="pill" onClick={() => act({ action: "regenToken", id: p.id }, `¿Generar un enlace nuevo para ${p.name}? El anterior dejará de funcionar.`, "Enlace nuevo generado")}>Renovar</button>
                 </div>
               </div>
             );
@@ -195,20 +208,16 @@ export default function Admin() {
         </div>
         <p className="foot">Cada persona abre su enlace una vez en su móvil y queda guardado. Si renuevas el enlace o quitas a alguien, el anterior deja de funcionar.</p>
 
-        <h2 className="label">Garaje</h2>
+        <div className="sec"><h2>Garaje</h2></div>
         <div className="group">
           <div className="li">
             <div className="kv">
-              Ubicación
-              {garage ? (
-                <a href={`https://www.google.com/maps?q=${garage.lat},${garage.lng}`} target="_blank" rel="noreferrer">Ver en el mapa</a>
-              ) : (
-                <span>Sin fijar</span>
-              )}
+              <b className={`state ${garage ? "ok" : ""}`}>{garage ? "Ubicación fijada" : "Sin fijar"}</b>
+              {garage && <a href={`https://www.google.com/maps?q=${garage.lat},${garage.lng}`} target="_blank" rel="noreferrer">Ver en el mapa</a>}
             </div>
           </div>
           <div className="li">
-            <div className="kv">Radio <span>{radius} m</span></div>
+            <div className="kv">Radio de detección <span>{radius} m</span></div>
             <input aria-label="Radio de detección en metros" type="range" min={10} max={150} step={5} value={radius} onChange={(e) => setRadius(Number(e.target.value))} />
           </div>
         </div>
