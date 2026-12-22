@@ -262,7 +262,7 @@ export default function Home() {
         const onStreet = parked && !r!.in_garage;
         const by = who(r?.who ?? null);
         const compact = !r;
-        let lines: string[] = ["Sin datos todavía"];
+        let lines: string[] = ["Sin datos"];
         if (r?.status === "driving") lines = ["En marcha", [by && `lo cogió ${by}`, rel(r.updated_at, now)].filter(Boolean).join(" · ")];
         else if (r && r.in_garage) lines = ["En el garaje", [by && `aparcó ${by}`, rel(r.updated_at, now)].filter(Boolean).join(" · ")];
         else if (r) lines = [r.place ?? "En la calle", [by && `aparcó ${by}`, rel(r.updated_at, now)].filter(Boolean).join(" · ")];
