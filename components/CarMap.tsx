@@ -114,15 +114,19 @@ export default function CarMap({ pins }: { pins: Pin[] }) {
         )}
       </div>
       {(me || note) && (
-        <div className="mapdist" role="status">
-          {note ? <span className="note">{note}</span> : pins.map((p) => {
+        <div className="distlist" role="status">
+          {note ? <p className="distnote">{note}</p> : pins.map((p) => {
             const d = meters(me!, p);
+            const logo = safeLogo(p.logo);
             return (
-              <span key={p.id}>
-                <i style={{ background: safeColor(p.color) }} />
+              <div key={p.id} className="distrow">
+                <span className="distav" style={{ background: safeColor(p.color) }}>
+                  <span>{logo ? <img src={logo} alt="" /> : null}</span>
+                </span>
                 <b>{p.name}</b>
-                {far(d)}{walk(d) ? ` · ${walk(d)}` : ""}
-              </span>
+                <span className="distval">{far(d)}</span>
+                {walk(d) && <span className="distwalk">{walk(d)}</span>}
+              </div>
             );
           })}
         </div>
