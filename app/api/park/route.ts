@@ -12,8 +12,11 @@ export async function POST(req: Request) {
   const { data: carRow } = await sb.from("parking_cars").select("id").eq("id", car).maybeSingle();
   if (!carRow) return Response.json({ error: "coche desconocido" }, { status: 400 });
 
-  const lat = typeof body.lat === "number" ? body.lat : null;
-  const lng = typeof body.lng === "number" ? body.lng : null;
+  const lat = typeof body.lat === "number" && Math.abs(body.lat) <= 90 ? body.lat : null;
+  const lng = typeof body.lng === "number" && Math.abs(body.lng) <= 180 ? body.lng : null;
+  if ((typeof body.lat === "number" || typeof body.lng === "number") && (lat === null || lng === null)) {
+    return Response.json({ error: "coordenadas no válidas" }, { status: 400 });
+  }
 
   let inGarage = false;
   if (typeof body.garage === "boolean") {
@@ -30,7 +33,7 @@ export async function POST(req: Request) {
       lat: inGarage ? null : lat,
       lng: inGarage ? null : lng,
       in_garage: inGarage,
-      place: inGarage ? "Garaje" : typeof body.place === "string" ? body.place : null,
+      place: inGarage ? "Garaje" : typeof body.place === "string" ? body.place.trim().slice(0, 80) || null : null,
       who: me.id,
       updated_at: new Date().toISOString(),
     },

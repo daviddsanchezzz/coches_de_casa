@@ -7,6 +7,7 @@ import type { Pin } from "@/components/CarMap";
 import { colorByKey } from "@/lib/colors";
 
 const CarMap = dynamic(() => import("@/components/CarMap"), { ssr: false });
+const ManualPark = dynamic(() => import("@/components/ManualPark"), { ssr: false });
 
 type Row = {
   car: string;
@@ -42,6 +43,7 @@ export default function Home() {
   const [rows, setRows] = useState<Row[]>([]);
   const [updated, setUpdated] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [manual, setManual] = useState<null | { id: string; name: string; start: { lat: number; lng: number } | null }>(null);
 
   // Pinta al instante lo último que se vio, antes de pedir datos nuevos
   useLayoutEffect(() => {
@@ -212,12 +214,35 @@ export default function Home() {
                 </button>
               </div>
             )}
+            <button
+              className="manualbtn"
+              onClick={() => {
+                const here = r && r.lat !== null && r.lng !== null ? { lat: r.lat, lng: r.lng } : (pins[0] ? { lat: pins[0].lat, lng: pins[0].lng } : null);
+                setManual({ id: c.id, name: c.name, start: onStreet ? here : null });
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" {...stroke} aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+              {parked ? "Corregir ubicación a mano" : "Indicar dónde está a mano"}
+            </button>
           </section>
         );
       })}
 
       {access === "ok" && cars.length === 0 && (
         <p className="hint">Todavía no hay coches. {me?.is_admin ? "Añádelos en Ajustes." : "Pídele al administrador que los añada."}</p>
+      )}
+
+      {manual && (
+        <ManualPark
+          carId={manual.id}
+          carName={manual.name}
+          start={manual.start}
+          onClose={() => setManual(null)}
+          onSaved={() => {
+            setManual(null);
+            load();
+          }}
+        />
       )}
 
       <p className="hint">
