@@ -22,7 +22,7 @@ function meters(a: { lat: number; lng: number }, b: { lat: number; lng: number }
 const far = (m: number) => (m < 950 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`);
 const walk = (m: number) => {
   const min = Math.max(1, Math.round(m / 80));
-  return min < 60 ? `${min} min a pie` : "lejos para ir a pie";
+  return min <= 45 ? `${min} min a pie` : "";
 };
 
 export default function CarMap({ pins }: { pins: Pin[] }) {
@@ -57,7 +57,7 @@ export default function CarMap({ pins }: { pins: Pin[] }) {
     const pts: [number, number][] = pins.map((p) => [p.lat, p.lng]);
     if (withMe) pts.push([withMe.lat, withMe.lng]);
     if (pts.length === 1) m.setView(pts[0], 17.5);
-    else if (pts.length > 1) m.fitBounds(L.latLngBounds(pts), { padding: [56, 56], maxZoom: 18 });
+    else if (pts.length > 1) m.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [50, 80], paddingBottomRight: [70, 40], maxZoom: 18 });
   };
 
   useEffect(() => {
@@ -99,8 +99,6 @@ export default function CarMap({ pins }: { pins: Pin[] }) {
     <div className="mapwrap">
       <div ref={el} className="map" />
       <div className="mapbtns">
-        <button type="button" aria-label="Acercar" onClick={() => map.current?.zoomIn()}>+</button>
-        <button type="button" aria-label="Alejar" onClick={() => map.current?.zoomOut()}>−</button>
         <button type="button" aria-label={kind === "sat" ? "Ver mapa de calles" : "Ver satélite"} className={kind === "sat" ? "on" : ""} onClick={() => { const k = kind === "sat" ? "street" : "sat"; map.current?.setKind(k); setKind(k); }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5" /></svg>
         </button>
@@ -117,7 +115,16 @@ export default function CarMap({ pins }: { pins: Pin[] }) {
       </div>
       {(me || note) && (
         <div className="mapdist" role="status">
-          {note || pins.map((p) => <span key={p.id}><i style={{ background: safeColor(p.color) }} />{p.name} · {far(meters(me!, p))} · {walk(meters(me!, p))}</span>)}
+          {note ? <span className="note">{note}</span> : pins.map((p) => {
+            const d = meters(me!, p);
+            return (
+              <span key={p.id}>
+                <i style={{ background: safeColor(p.color) }} />
+                <b>{p.name}</b>
+                {far(d)}{walk(d) ? ` · ${walk(d)}` : ""}
+              </span>
+            );
+          })}
         </div>
       )}
     </div>
