@@ -367,3 +367,4 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 .mapdist span { display: inline-flex; align-items: center; gap: 6px; background: rgba(43,42,51,.92); color: #fff; font-size: 13px; font-weight: 800; padding: 6px 11px; border-radius: 14px; max-width: 100%; }
 .mapdist span i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; flex: none; }
 .picker .leaflet-control-attribution { font-size: 9px; }
+.mpkind { right: auto; left: 10px; bottom: auto; top: 10px; }

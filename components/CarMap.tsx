@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { baseMap } from "@/lib/tiles";
+import { baseMap, type CcMap, type MapKind } from "@/lib/tiles";
 
 export type Pin = { id: string; name: string; lat: number; lng: number; color?: string; logo?: string | null };
 
@@ -27,18 +27,20 @@ const walk = (m: number) => {
 
 export default function CarMap({ pins }: { pins: Pin[] }) {
   const el = useRef<HTMLDivElement>(null);
-  const map = useRef<L.Map | null>(null);
+  const map = useRef<CcMap | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
   const meLayer = useRef<L.LayerGroup | null>(null);
   const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [note, setNote] = useState("");
+  const [kind, setKind] = useState<MapKind>("street");
   const key = useMemo(() => JSON.stringify(pins), [pins]);
 
   useEffect(() => {
     if (!el.current || map.current) return;
     const m = baseMap(el.current, { scrollWheelZoom: false, zoomSnap: 0.5 }).setView([40.4, -3.7], 6);
     map.current = m;
+    setKind(m.kind);
     layer.current = L.layerGroup().addTo(m);
     meLayer.current = L.layerGroup().addTo(m);
     return () => {
@@ -99,6 +101,9 @@ export default function CarMap({ pins }: { pins: Pin[] }) {
       <div className="mapbtns">
         <button type="button" aria-label="Acercar" onClick={() => map.current?.zoomIn()}>+</button>
         <button type="button" aria-label="Alejar" onClick={() => map.current?.zoomOut()}>−</button>
+        <button type="button" aria-label={kind === "sat" ? "Ver mapa de calles" : "Ver satélite"} className={kind === "sat" ? "on" : ""} onClick={() => { const k = kind === "sat" ? "street" : "sat"; map.current?.setKind(k); setKind(k); }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5" /></svg>
+        </button>
         <button type="button" aria-label="Mi ubicación" className={me ? "on" : ""} onClick={locate} disabled={locating}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" />

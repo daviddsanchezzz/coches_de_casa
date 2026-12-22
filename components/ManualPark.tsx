@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import type L from "leaflet";
-import { baseMap } from "@/lib/tiles";
+import { baseMap, type CcMap, type MapKind } from "@/lib/tiles";
 import { reverseGeocode } from "@/lib/geo";
 
 type Pt = { lat: number; lng: number };
@@ -14,7 +14,7 @@ const r6 = (n: number) => Math.round(n * 1e6) / 1e6;
 
 export default function ManualPark({ carId, carName, start, onClose, onSaved }: { carId: string; carName: string; start: Pt | null; onClose: () => void; onSaved: () => void }) {
   const el = useRef<HTMLDivElement>(null);
-  const map = useRef<L.Map | null>(null);
+  const map = useRef<CcMap | null>(null);
   const edited = useRef(false);
   const [mode, setMode] = useState<"street" | "garage">("street");
   const [pt, setPt] = useState<Pt>(start ?? SPAIN);
@@ -26,6 +26,7 @@ export default function ManualPark({ carId, carName, start, onClose, onSaved }: 
   const [locating, setLocating] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [kind, setKind] = useState<MapKind>("street");
 
   const fly = useCallback((p: Pt, zoom = 18) => map.current?.setView([p.lat, p.lng], zoom), []);
 
@@ -51,6 +52,7 @@ export default function ManualPark({ carId, carName, start, onClose, onSaved }: 
     if (!el.current || map.current) return;
     const m = baseMap(el.current, { zoomSnap: 0.5 }).setView([(start ?? SPAIN).lat, (start ?? SPAIN).lng], start ? 18 : 6);
     map.current = m;
+    setKind(m.kind);
     m.on("movestart", () => setPlaced(true));
     m.on("moveend", () => {
       const c = m.getCenter();
@@ -147,6 +149,7 @@ export default function ManualPark({ carId, carName, start, onClose, onSaved }: 
               <path d="M20 46C20 46 5 30 5 18a15 15 0 0 1 30 0c0 12-15 28-15 28z" fill="#E4572E" stroke="#fff" strokeWidth="3" />
               <circle cx="20" cy="18" r="5.5" fill="#fff" />
             </svg>
+            <button type="button" className="mpgps mpkind" onClick={() => { const k = kind === "sat" ? "street" : "sat"; map.current?.setKind(k); setKind(k); }}>{kind === "sat" ? "Mapa" : "Satélite"}</button>
             <button type="button" className="mpgps" onClick={() => locate(false)} disabled={locating}>{locating ? "Buscando…" : "Mi ubicación"}</button>
           </div>
           <p className="mphint">{placed ? "Mueve el mapa para afinar: el pin marca dónde está el coche." : "Mueve el mapa hasta el sitio, busca la dirección o usa tu ubicación."}</p>
