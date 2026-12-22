@@ -394,3 +394,25 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 .distval { font-size: 16px; font-weight: 800; color: #2b2a33; }
 .distwalk { font-size: 13px; font-weight: 700; color: #6a645a; background: #FFF6EC; padding: 4px 10px; border-radius: 12px; white-space: nowrap; }
 .distnote { padding: 10px 0; font-size: 14px; font-weight: 700; color: #7a2410; }
+
+/* ---------- Inicio v3 ---------- */
+.mapcard .map { height: 240px; }
+.car-top { align-items: flex-start; }
+.car-top .avatar { margin-top: 2px; }
+.car .grow p.lines { display: flex; flex-direction: column; gap: 1px; font-size: 14.5px; font-weight: 600; color: #6a645a; }
+.car .grow p.lines span:first-child { color: #2b2a33; font-weight: 700; }
+.distchip { align-self: flex-start; margin-top: 6px; background: #FFF6EC; color: #4a463f; font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 12px; }
+.cornerbtn { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; background: #FFF6EC; color: #6a645a; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.cornerbtn:active { background: #F3E4CF; }
+.car.compact { padding: 12px 14px; gap: 0; }
+.car.compact .car-top { align-items: center; gap: 10px; }
+.car.compact .avatar { width: 40px; height: 40px; margin: 0; }
+.car.compact .logodisc { width: 78%; height: 78%; }
+.car.compact h2 { font-size: 16px; }
+.car.compact .grow p.lines { font-size: 13px; }
+.mini { flex: none; height: 38px; padding: 0 14px; border-radius: 19px; border: 0; background: #2b2a33; color: #fff; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.mini:disabled { opacity: .5; }
+.hint { position: relative; }
+.hint span { flex: 1; }
+.hintx { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(0,0,0,.06); color: #6a645a; font-size: 20px; line-height: 1; cursor: pointer; }
+.tabbar { background: rgba(255, 255, 255, 0.93); }
