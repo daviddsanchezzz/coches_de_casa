@@ -112,7 +112,7 @@ export default function Home() {
   const garageCar = items.find((c) => c.row?.status === "parked" && c.row.in_garage);
   const pins: Pin[] = items
     .filter((c) => c.row?.status === "parked" && !c.row.in_garage && c.row.lat !== null && c.row.lng !== null)
-    .map((c) => ({ id: c.id, name: c.name, lat: c.row!.lat!, lng: c.row!.lng! }));
+    .map((c) => ({ id: c.id, name: c.name, lat: c.row!.lat!, lng: c.row!.lng!, color: colorByKey(c.color)?.hex, logo: c.logo }));
 
   if (access === "none") {
     return (

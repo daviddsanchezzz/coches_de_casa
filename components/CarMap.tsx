@@ -1,53 +1,120 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { baseMap } from "@/lib/tiles";
 
-export type Pin = { id: string; name: string; lat: number; lng: number };
+export type Pin = { id: string; name: string; lat: number; lng: number; color?: string; logo?: string | null };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const safeColor = (c?: string) => (c && /^#[0-9a-fA-F]{3,8}$/.test(c) ? c : "#E4572E");
+const safeLogo = (l?: string | null) => (l && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(l) ? l : null);
+
+function meters(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const R = 6371000;
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+const far = (m: number) => (m < 950 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`);
+const walk = (m: number) => {
+  const min = Math.max(1, Math.round(m / 80));
+  return min < 60 ? `${min} min a pie` : "lejos para ir a pie";
+};
 
 export default function CarMap({ pins }: { pins: Pin[] }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
+  const meLayer = useRef<L.LayerGroup | null>(null);
+  const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [note, setNote] = useState("");
   const key = useMemo(() => JSON.stringify(pins), [pins]);
 
   useEffect(() => {
     if (!el.current || map.current) return;
-    const m = L.map(el.current, { zoomControl: false, scrollWheelZoom: false }).setView([40.4, -3.7], 6);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: "© OpenStreetMap",
-    }).addTo(m);
+    const m = baseMap(el.current, { scrollWheelZoom: false, zoomSnap: 0.5 }).setView([40.4, -3.7], 6);
     map.current = m;
     layer.current = L.layerGroup().addTo(m);
+    meLayer.current = L.layerGroup().addTo(m);
     return () => {
       m.remove();
       map.current = null;
       layer.current = null;
+      meLayer.current = null;
     };
   }, []);
+
+  const fit = (withMe: { lat: number; lng: number } | null) => {
+    const m = map.current;
+    if (!m) return;
+    const pts: [number, number][] = pins.map((p) => [p.lat, p.lng]);
+    if (withMe) pts.push([withMe.lat, withMe.lng]);
+    if (pts.length === 1) m.setView(pts[0], 17.5);
+    else if (pts.length > 1) m.fitBounds(L.latLngBounds(pts), { padding: [56, 56], maxZoom: 18 });
+  };
 
   useEffect(() => {
     const m = map.current;
     const l = layer.current;
     if (!m || !l) return;
     l.clearLayers();
-    pins.forEach((p) =>
-      L.marker([p.lat, p.lng], {
-        icon: L.divIcon({ className: "pin", html: `<span>${esc(p.name)}</span>`, iconSize: [0, 0] }),
-      }).addTo(l),
-    );
-    if (pins.length === 1) m.setView([pins[0].lat, pins[0].lng], 17);
-    else if (pins.length > 1)
-      m.fitBounds(L.latLngBounds(pins.map((p) => [p.lat, p.lng] as [number, number])), {
-        padding: [40, 40],
-        maxZoom: 17,
-      });
+    pins.forEach((p) => {
+      const logo = safeLogo(p.logo);
+      const html = `<div class="mk"><span class="mk-name">${esc(p.name)}</span><span class="mk-pin" style="background:${safeColor(p.color)}"><span class="mk-in">${logo ? `<img src="${logo}" alt="">` : ""}</span></span></div>`;
+      L.marker([p.lat, p.lng], { icon: L.divIcon({ className: "mkwrap", html, iconSize: [0, 0] }), keyboard: false }).addTo(l);
+    });
+    fit(me);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  return <div ref={el} className="map" />;
+  function locate() {
+    if (!navigator.geolocation) return setNote("Este móvil no permite saber la ubicación.");
+    setLocating(true);
+    setNote("");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setMe(p);
+        meLayer.current?.clearLayers();
+        L.marker([p.lat, p.lng], { icon: L.divIcon({ className: "mkwrap", html: '<span class="me-dot"></span>', iconSize: [0, 0] }), interactive: false, keyboard: false }).addTo(meLayer.current!);
+        fit(p);
+      },
+      () => {
+        setLocating(false);
+        setNote("No he podido ver dónde estás.");
+      },
+      { enableHighAccuracy: true, timeout: 9000, maximumAge: 20000 },
+    );
+  }
+
+  return (
+    <div className="mapwrap">
+      <div ref={el} className="map" />
+      <div className="mapbtns">
+        <button type="button" aria-label="Acercar" onClick={() => map.current?.zoomIn()}>+</button>
+        <button type="button" aria-label="Alejar" onClick={() => map.current?.zoomOut()}>−</button>
+        <button type="button" aria-label="Mi ubicación" className={me ? "on" : ""} onClick={locate} disabled={locating}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+          </svg>
+        </button>
+        {pins.length > 1 && (
+          <button type="button" aria-label="Ver todos los coches" onClick={() => fit(me)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+          </button>
+        )}
+      </div>
+      {(me || note) && (
+        <div className="mapdist" role="status">
+          {note || pins.map((p) => <span key={p.id}><i style={{ background: safeColor(p.color) }} />{p.name} · {far(meters(me!, p))} · {walk(meters(me!, p))}</span>)}
+        </div>
+      )}
+    </div>
+  );
 }

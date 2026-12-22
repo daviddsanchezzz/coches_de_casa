@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import type L from "leaflet";
+import { baseMap } from "@/lib/tiles";
 import { reverseGeocode } from "@/lib/geo";
 
 type Pt = { lat: number; lng: number };
@@ -48,8 +49,7 @@ export default function ManualPark({ carId, carName, start, onClose, onSaved }: 
   // mapa: el pin está fijo en el centro y se mueve el mapa por debajo
   useEffect(() => {
     if (!el.current || map.current) return;
-    const m = L.map(el.current, { zoomControl: false, attributionControl: true }).setView([(start ?? SPAIN).lat, (start ?? SPAIN).lng], start ? 18 : 6);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(m);
+    const m = baseMap(el.current, { zoomSnap: 0.5 }).setView([(start ?? SPAIN).lat, (start ?? SPAIN).lng], start ? 18 : 6);
     map.current = m;
     m.on("movestart", () => setPlaced(true));
     m.on("moveend", () => {
